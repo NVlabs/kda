@@ -48,6 +48,14 @@ The production build targets Cloudflare Workers, Cloudflare's distributed edge r
 
 Pushes to `pages` run `.github/workflows/deploy-pages.yml`, which builds the static export and deploys it to GitHub Pages.
 
+## Hugging Face kernel guide
+
+The website renders the [Hugging Face export guide](https://nvlabs.github.io/kda/docs/huggingface-export/) from [`docs/huggingface-export.md` on `main`](https://github.com/NVlabs/kda/blob/main/docs/huggingface-export.md). Edit that Markdown file to update the guide; do not maintain a second copy on `pages`.
+
+The GitHub Pages build fetches the Markdown and renders it to static HTML with `react-markdown`. Reading the published guide requires neither JavaScript nor a request to GitHub. Local development and builds need access to `raw.githubusercontent.com`; an unavailable or empty source fails the build.
+
+After a documentation change merges to `main`, rerun the latest **Deploy site to GitHub Pages** run from the `pages` branch to publish the updated guide. A push to `pages` also rebuilds it. The page uses the existing site styles, navigation, and `/kda` base path; no separate documentation framework or hosting is needed.
+
 ## Submission workflow
 
 1. Follow the [submission guide](https://github.com/NVlabs/kda/tree/wishlist#submit). Create a branch from `wishlist` in your fork and copy `example/` to `requests/<github-username>-<kernel-name>/`. Define the task in FlashInfer Trace, a reproducible format that describes the reference implementation, input and output contract, correctness requirements, and representative workloads. Include the best-known comparison implementation in `baseline.py`; `benchmark.py` is optional, with `flashinfer-bench` used when it is absent.
