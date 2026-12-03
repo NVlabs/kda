@@ -16,7 +16,8 @@
     "geist": "^1.7.2",
     "next": "^16.3.2",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.53.1",

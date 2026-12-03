@@ -44,6 +44,7 @@ export default function BlogLayout({ children }: Readonly<{ children: React.Reac
           <a href={internalPath('/#achievements')}>Achievements</a>
           <a href={internalPath('/#faq')}>FAQ</a>
           <a href={internalPath('/blog/')}>Blog</a>
+          <a href={internalPath('/docs/huggingface-export/')}>HF Kernels</a>
           <a className="nav-cta" href={REPOSITORY_URL}>View GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
@@ -58,6 +59,7 @@ export default function BlogLayout({ children }: Readonly<{ children: React.Reac
         <p>An agentic-driven CUDA project</p>
         <div>
           <a href={REPOSITORY_URL}>GitHub</a>
+          <a href={internalPath('/docs/huggingface-export/')}>HF Kernels</a>
           <a href={HUMANIZE_URL}>Humanize</a>
         </div>
       </footer>

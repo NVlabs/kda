@@ -260,6 +260,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #6e9100; outline-off
 }
 
 @media (max-width: 900px) {
+  .nav-links > a[href*="#"] { display: none; }
   .request-section { grid-template-columns: 1fr; gap: 32px; }
   .hero { grid-template-columns: 1fr; }
   h1 { font-size: clamp(56px, 9vw, 76px); white-space: normal; }
