@@ -270,7 +270,7 @@ export default function Home() {
           <a href="#achievements">Achievements</a>
           <a href="#faq">FAQ</a>
           <a href={internalPath('/blog/')}>Blog</a>
-          <a href={internalPath('/docs/huggingface-export/')}>HF Kernels</a>
+          <a href={internalPath('/docs/')}>Docs</a>
           <a className="nav-cta" href={REPOSITORY_URL}>View GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
@@ -349,7 +349,7 @@ export default function Home() {
             <a className="text-link" href={TECH_REPORT_URL}>Explore the KDA tech report <span aria-hidden="true">↗</span></a>
             <a className="text-link" href={FLASHINFER_TRACE_URL}>Explore the FlashInfer-Trace spec <span aria-hidden="true">↗</span></a>
             <a className="text-link" href={SUBMISSION_GUIDE_URL}>Read the submission guide <span aria-hidden="true">↗</span></a>
-            <a className="text-link" href={internalPath('/docs/huggingface-export/')}>Export a Hugging Face kernel</a>
+            <a className="text-link" href={internalPath('/docs/')}>Read the docs</a>
           </div>
         </div>
       </section>
@@ -493,7 +493,7 @@ export default function Home() {
         <p>An agentic-driven CUDA project</p>
         <div>
           <a href={REPOSITORY_URL}>GitHub</a>
-          <a href={internalPath('/docs/huggingface-export/')}>HF Kernels</a>
+          <a href={internalPath('/docs/')}>Docs</a>
           <a href="https://github.com/humanfia/humanize2">Humanize</a>
         </div>
       </footer>

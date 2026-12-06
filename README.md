@@ -48,7 +48,9 @@ The production build targets Cloudflare Workers, Cloudflare's distributed edge r
 
 Pushes to `pages` run `.github/workflows/deploy-pages.yml`, which builds the static export and deploys it to GitHub Pages.
 
-## Hugging Face kernel guide
+## Documentation
+
+The [Docs page](https://nvlabs.github.io/kda/docs/) lists the available guides, starting with **HF Kernels**. Site navigation and footers link to this index; individual guides share the layout and styles in `app/docs/`.
 
 The website renders the [Hugging Face export guide](https://nvlabs.github.io/kda/docs/huggingface-export/) from [`docs/huggingface-export.md` on `main`](https://github.com/NVlabs/kda/blob/main/docs/huggingface-export.md). Edit that Markdown file to update the guide; do not maintain a second copy on `pages`.
 
