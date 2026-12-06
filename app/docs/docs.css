@@ -1,0 +1,35 @@
+.docs { max-width: 840px; padding-block: 48px 80px; }
+.docs-index-header { padding-block: 24px 40px; }
+.docs-index-header h1 { margin: 0 0 20px; font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.1; letter-spacing: -.05em; white-space: normal; }
+.docs-index-header p { max-width: 600px; margin: 0; color: #505a55; font-size: 1.125rem; line-height: 1.6; }
+.docs .docs-guide { display: block; padding: 28px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+.docs .docs-guide:hover { border-color: #426d00; color: var(--ink); }
+.docs-guide h2 { margin: 0 0 12px; font-size: 1.5rem; font-weight: 600; }
+.docs-guide p { margin: 0 0 24px; color: #505a55; font-size: 1rem; line-height: 1.7; }
+.docs-guide > span { font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+.docs-breadcrumb { display: flex; flex-wrap: wrap; gap: 10px; }
+.docs-meta, .docs-endnav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: .875rem; line-height: 1.6; }
+.docs-meta { padding-bottom: 24px; border-bottom: 1px solid var(--line); color: #505a55; }
+.docs a { text-decoration: underline; text-underline-offset: 4px; }
+.docs a:hover { color: #426d00; }
+.docs a:focus-visible { outline: 3px solid #426d00; outline-offset: 4px; }
+.docs-content { font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.docs-content h1 { margin-block: 40px 28px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; letter-spacing: -.045em; white-space: normal; }
+.docs-content h2, .docs-content h3 { margin-block: 36px 16px; font-weight: 600; line-height: 1.3; }
+.docs-content h2 { font-size: 1.5rem; }
+.docs-content h3 { font-size: 1.25rem; }
+.docs-content p, .docs-content ul, .docs-content ol { margin-block: 20px; }
+.docs-content ul, .docs-content ol { padding-left: 24px; }
+.docs-content ul { list-style: disc; }
+.docs-content ol { list-style: decimal; }
+.docs-content li + li { margin-top: 8px; }
+.docs-content code { padding: 2px 5px; border-radius: 4px; background: #e6e9e2; font: .875em/1.7 var(--font-geist-mono), monospace; }
+.docs-content pre { max-width: 100%; overflow-x: auto; margin-block: 24px; padding: 20px; border-radius: 10px; background: var(--ink); color: #f4f3ed; }
+.docs-content pre code { padding: 0; border-radius: 0; background: transparent; font-size: .875rem; overflow-wrap: normal; }
+.docs-content blockquote { margin: 24px 0; padding-left: 20px; border-left: 3px solid #426d00; color: #505a55; }
+.docs-endnav { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+@media (max-width: 640px) {
+  .docs { padding-block: 28px 56px; }
+  .docs-content pre { padding: 16px; }
+}
