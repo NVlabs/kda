@@ -1,6 +1,6 @@
 # Kernel Design Agents
 
-Kernel Design Agents (KDA) is an agent-centric workflow for using coding agents to research, implement, verify, and iterate on performance-sensitive CUDA kernel tasks.
+Kernel Design Agents (KDA) is an agent-centric workflow for using coding agents to research, implement, verify, and iterate on performance-sensitive accelerator kernel tasks.
 
 This repository documents an early research prototype and remains under active development. Community feedback and contributions are welcome. If you are interested in HAN Lab Mafia's solutions ranking #1–3 on tracks at the MLSys Kernel Contest, see [mit-han-lab/mlsys2026-flashinfer-contest](https://github.com/mit-han-lab/mlsys2026-flashinfer-contest) for performance evaluation and reproduction.
 
@@ -8,7 +8,9 @@ This repository documents an early research prototype and remains under active d
 
 | Path | Purpose |
 |---|---|
-| `docs/agent-flow.md` | Minimal end-to-end KDA workflow. |
+| [Agent flow](docs/agent-flow.md) | Minimal end-to-end KDA workflow. |
+| [Operator diagnosis and optimization](docs/operator-optimization.md) | Six-layer bottleneck screening, experiment design, and candidate validation. |
+| [Operator porting SOP](docs/operator-porting.md) | Backend compatibility checks, correctness coverage, and benchmark bring-up. |
 | `prompts/README.md` | How to use prompt templates. |
 | `prompts/basic-flow.md` | Generic starter prompt for a new task. |
 | `CLAUDE.md` | Repository-facing agent instructions. |

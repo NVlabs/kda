@@ -20,6 +20,11 @@ MLSys-style benchmark work is one possible application of this loop. The same fl
 8. Record evidence and decide whether to keep, revise, or reject the candidate.
 9. Repeat until the promotion criteria are met or the remaining blockers are explicit.
 
+For operator work, use the relevant guide while inspecting the workspace and drafting the plan.
+
+- [Operator diagnosis and optimization](operator-optimization.md) starts from the accepted baseline and the actual full call. Use its six-layer screen and decision-focused experiment format to rank candidates.
+- [Operator porting SOP](operator-porting.md) brings up an operator on a new backend. Use its gates to establish the actual dispatch, correctness, and complete-call measurement.
+
 ## Task Contract
 
 Each task should state:

@@ -25,6 +25,13 @@ You are working in a task implementation workspace. Your job is to produce the b
 8. Record candidate results, parent relationships, and evidence in the workspace.
 9. Keep the final change scoped to the task contract.
 
+## Operator Tasks
+
+Use these guides from the KDA checkout before writing the draft.
+
+- For performance work, follow [operator diagnosis and optimization](../docs/operator-optimization.md). Identify the accepted comparison baseline, the actual dispatch, and what the official timer measures. Record the six-layer screen in `docs/draft.md` and the first hypothesis, controls, decision, and stop condition in `docs/plan.md`. Validate correctness and use same-condition full-call A/B at the agreed cadence for promotion.
+- For a new backend or a compatibility issue, follow the [operator porting SOP](../docs/operator-porting.md). Establish a correct public call, exercise any fallback, and verify full-call timing and result export before ranking performance changes.
+
 ## Plan Draft Requirements
 
 The draft in `docs/draft.md` should include:
