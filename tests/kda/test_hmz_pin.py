@@ -20,7 +20,6 @@ def test_images_share_a_pinned_runtime():
     revision = (ROOT / "launcher/humanize.rev").read_text().strip()
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert f"hmz[kimi,tui]=={revision}" in project["dependency-groups"]["host"]
-    assert version("hmz") == revision
     runtimes = ROOT / "runtimes"
     dockerfile = (runtimes / "Dockerfile").read_text()
     assert "COPY launcher/humanize.rev /opt/humanize/revision" in dockerfile
@@ -32,6 +31,11 @@ def test_images_share_a_pinned_runtime():
         assert "FROM ${KDA_IMAGE}" in child
     sglang = (runtimes / "Dockerfile.sglang").read_text()
     assert "COPY --from=common /opt/humanize /opt/humanize" in sglang
+
+
+def test_installed_humanize_matches_image_pin():
+    pytest.importorskip("hmz", reason="requires the Python 3.13 host environment")
+    assert version("hmz") == (ROOT / "launcher/humanize.rev").read_text().strip()
 
 
 @pytest.mark.parametrize("mismatch", ["revision", "fence", None])

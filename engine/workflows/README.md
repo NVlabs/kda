@@ -23,7 +23,7 @@ export EDA="$PWD/engine"
 hmz --version
 ```
 
-For a standalone EDA checkout, run `uv tool install --python 3.13 'hmz[tui]==0.5.0b1'`
+For a standalone EDA checkout, run `uv tool install --python 3.13 'hmz[kimi,tui]==0.5.0b1'`
 and set `EDA` to the checkout root.
 
 Sign in to the agent CLIs. Keep the environment active when you change
