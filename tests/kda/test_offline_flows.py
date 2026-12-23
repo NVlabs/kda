@@ -15,8 +15,7 @@ import pytest
 pytest.importorskip("hmz.flows", reason="needs the Humanize runtime from the KDA image")
 
 from hmz.flows import Budget, OutputTokensExceeded
-from hmz.runtime.flowing import harnessing
-from hmz.sdk import faking
+from hmz.runtime.flowing import fakes, harnessing
 
 ROOT = Path(__file__).parents[2]
 FLOWS = [
@@ -89,7 +88,7 @@ def test_ralph_loop_offline_repeats_the_task_until_three_rounds_answer_nothing(
         return next(answers)
 
     asyncio.run(
-        faking.run_fake(flow.ralph_loop_offline, "task", agents={"agent": agent})
+        fakes.run_fake(flow.ralph_loop_offline, "task", agents={"agent": agent})
     )
 
     assert prompts == ["task"] * 7
@@ -107,7 +106,7 @@ def test_ralph_loop_offline_tells_the_first_round_alone_its_note(
         return ""
 
     asyncio.run(
-        faking.run_fake(
+        fakes.run_fake(
             flow.ralph_loop_offline,
             "task",
             agents={"agent": agent},
@@ -126,7 +125,7 @@ def test_goal_offline_sets_the_task_once_as_the_goal() -> None:
         return "done"
 
     asyncio.run(
-        faking.run_fake(
+        fakes.run_fake(
             load_flow("goal_offline").goal_offline, "task", agents={"worker": worker}
         )
     )
@@ -148,7 +147,7 @@ def test_continue_loop_offline_says_continue_in_the_same_session(
 
     with pytest.raises(OutputTokensExceeded):
         asyncio.run(
-            faking.run_fake(
+            fakes.run_fake(
                 flow.continue_loop_offline,
                 "task",
                 agents={"agent": agent},
@@ -176,7 +175,7 @@ def test_flame_chase_offline_alternates_fresh_sessions_on_the_plain_task(
 
     with pytest.raises(OutputTokensExceeded):
         asyncio.run(
-            faking.run_fake(
+            fakes.run_fake(
                 flow.flame_chase_offline,
                 "task",
                 agents={
@@ -204,7 +203,7 @@ def test_ralph_loop_timed_offline_cuts_a_round_off_at_its_limit_and_goes_on(
         return ""
 
     asyncio.run(
-        faking.run_fake(
+        fakes.run_fake(
             flow.ralph_loop_timed_offline,
             "task",
             agents={"agent": agent},
@@ -234,7 +233,7 @@ def test_flame_chase_timed_offline_cuts_a_turn_off_at_its_limit_and_passes_on(
 
     with pytest.raises(OutputTokensExceeded):
         asyncio.run(
-            faking.run_fake(
+            fakes.run_fake(
                 flow.flame_chase_timed_offline,
                 "task",
                 agents={

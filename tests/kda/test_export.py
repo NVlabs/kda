@@ -333,7 +333,8 @@ def test_real_kernel_builder_round_trip(tmp_path):
     metadata = json.loads((variant / "metadata.json").read_text())
     assert metadata["backend"] == {"type": "cuda", "archs": ["10.0"]}
     assert metadata["python-depends"] == ["nvidia-cutlass-dsl"]
-    assert "kernel" not in metadata["provenance"]
+    # kernel-builder 0.19.3 adds provenance in a separate step.
+    assert "kernel" not in metadata.get("provenance", {})
     for relative_path, digest in metadata["digest"]["files"].items():
         observed = hashlib.sha256((variant / relative_path).read_bytes()).digest()
         assert base64.b64encode(observed).decode() == digest

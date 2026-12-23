@@ -3,7 +3,7 @@
 
 """Flame chase, offline -- the pinned humanize's flame_chase, its chasers granted no network.
 
-    hmz run -f flame_chase_offline -a first_chaser=claude/claude-opus-5:max \
+    hmz run -f ./workflows/flame_chase_offline -a first_chaser=claude/claude-opus-5:max \
         -a second_chaser=codex/gpt-6.1-sol:max -p budget.duration=24h "the task"
 
 The flow is humanize's own `flame_chase`, unchanged: two agents take turns on the same task,

@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""KDA builds Humanize inside Docker and reuses it for accounts and cells."""
+"""The host and Docker use the same Humanize release for workflows and cells."""
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
+import tomllib
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -17,10 +18,12 @@ ROOT = Path(__file__).parents[2]
 
 def test_images_share_a_pinned_runtime():
     revision = (ROOT / "launcher/humanize.rev").read_text().strip()
-    assert re.fullmatch("[a-f0-9]{40}", revision)
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert f"hmz[kimi,tui]=={revision}" in project["dependency-groups"]["host"]
     runtimes = ROOT / "runtimes"
     dockerfile = (runtimes / "Dockerfile").read_text()
     assert "COPY launcher/humanize.rev /opt/humanize/revision" in dockerfile
+    assert "uv sync --locked --only-group host" in dockerfile
     assert "COPY --from=humanize /opt/humanize /opt/humanize" in dockerfile
     for name in ("tirx", "tilelang", "sglang"):
         child = (runtimes / f"Dockerfile.{name}").read_text()
@@ -28,6 +31,11 @@ def test_images_share_a_pinned_runtime():
         assert "FROM ${KDA_IMAGE}" in child
     sglang = (runtimes / "Dockerfile.sglang").read_text()
     assert "COPY --from=common /opt/humanize /opt/humanize" in sglang
+
+
+def test_installed_humanize_matches_image_pin():
+    pytest.importorskip("hmz", reason="requires the Python 3.13 host environment")
+    assert version("hmz") == (ROOT / "launcher/humanize.rev").read_text().strip()
 
 
 @pytest.mark.parametrize("mismatch", ["revision", "fence", None])
@@ -65,7 +73,7 @@ def test_agent_checks_the_image_before_starting(tmp_path, mismatch):
         )
     meta = tmp_path / "packages/hmz.dist-info"
     meta.mkdir(parents=True)
-    meta.joinpath("METADATA").write_text(f"Name: hmz\nVersion: 0.0.0+g{revision}")
+    meta.joinpath("METADATA").write_text(f"Name: hmz\nVersion: {revision}")
     entry = (ROOT / "launcher/agent-entry.sh").read_text()
     entry = entry.replace("/workspace", str(workspace)).replace(
         "/opt/humanize", str(image)

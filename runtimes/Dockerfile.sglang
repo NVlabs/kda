@@ -45,7 +45,7 @@ ARG CODEX
 ENV IS_SANDBOX=1 DISABLE_AUTOUPDATER=1
 RUN --mount=type=cache,target=/root/.npm \
     --mount=type=bind,source=launcher/install-clis.sh,target=/tmp/install-clis.sh \
-    sh /tmp/install-clis.sh @moonshot-ai/kimi-code@0.27.0
+    sh /tmp/install-clis.sh
 
 # Keep the profiler and its Python report API aligned with kernel-profiling.
 ARG NSIGHT_COMPUTE=2026.3.1

@@ -18,7 +18,7 @@ Set `packager` to the model that wrote the tasks. The
 as the engineer, so Claude reviews the tasks here.
 
 ```sh
-hmz exec -f "$EDA/workflows/task_review" -a reviewer=claude/claude-opus-5-5:high \
+hmz run -f "$EDA/workflows/task_review" -a reviewer=claude/claude-opus-5-5:high \
   -p budget.duration=PT1H -p tasks=tasks/a,tasks/b \
   -p packager=codex/gpt-6:high -p snapshot=snapshot.json \
   -p sources=SCAN.md,BATCH.md ""
@@ -34,7 +34,7 @@ Record the changes in `fixes.md`. The second round selects open tasks
 from `round1.json`. Pass the same snapshot and sources again.
 
 ```sh
-hmz exec -f "$EDA/workflows/task_review" -a reviewer=claude/claude-opus-5-5:high \
+hmz run -f "$EDA/workflows/task_review" -a reviewer=claude/claude-opus-5-5:high \
   -p budget.duration=PT1H -p round=2 -p previous=review/round1.json \
   -p notes=fixes.md -p packager=codex/gpt-6:high \
   -p snapshot=snapshot.json -p sources=SCAN.md,BATCH.md ""

@@ -8,7 +8,7 @@ session of a reviewer that is not the model that packaged it, three answers (wor
 gate) with evidence, and at most two rounds. A task the reviewer could not review, or answered incompletely, never
 counts as passed.
 
-    hmz exec -f "$EDA/workflows/task_review" -a reviewer=codex/<model>:high \\
+    hmz run -f "$EDA/workflows/task_review" -a reviewer=codex/<model>:high \\
         -p budget.duration=PT1H,tasks=tasks/a,tasks/b,packager=<model that packaged>,snapshot=snapshot.json ""
 
 The packager fixes what round 1 found, notes what it did in a file, and runs round 2 on the tasks that did not pass:

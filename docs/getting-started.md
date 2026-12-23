@@ -52,8 +52,8 @@ Run each command from the repository root. Use `-f` to select the
 [Dockerfile](../runtimes/) and keep `.` as the build context.
 
 The [`kda` image](../runtimes/Dockerfile) includes CUDA C++, CuTe DSL, Triton
-and the agent CLIs. Docker currently builds Humanize from source at the
-[pinned revision](../launcher/humanize.rev). The default FlashKDA target
+and the agent CLIs. Docker installs the same [pinned Humanize version](../launcher/humanize.rev)
+as the host from `uv.lock`. The default FlashKDA target
 is B300 or GB300. For B200 or GB200, use
 `docker build -f runtimes/Dockerfile --build-arg FLASH_KDA_CUDA_ARCHS=100a -t kda .` instead.
 

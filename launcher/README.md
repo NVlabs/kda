@@ -66,12 +66,16 @@ Otherwise it stops the cell after 12 hours.
 
 ## Humanize
 
-On the host, `uv sync --locked` installs the PyPI release for `hmz exec`.
-The [Docker images](../docs/getting-started.md#2-set-up-docker) use
-`hmz run` and share a [source build](build-humanize.sh) of the
-[pinned revision](humanize.rev). At startup, the launcher checks the
-image against this revision and [the isolation rules](launch.py).
-Rebuild the standard and selected optional images if either check fails.
+The host and [Docker images](../docs/getting-started.md#2-set-up-docker)
+use `hmz run` from the same [pinned PyPI version](humanize.rev).
+After an upgrade, run `uv sync --locked` and rebuild the standard image
+and any optional images you use. The launcher checks the image version
+and [isolation rules](launch.py) before it starts the cell.
+
+The launcher sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=0` by default.
+Claude Code 2.1.339 or newer can run background commands, and Humanize
+waits for their completion and Claude's final reply within the turn budget.
+An explicit value on the Claude account takes precedence.
 
 The launcher mounts the credentials for the selected roles. Use
 [Claude accounts](../docs/claude-accounts.md) for named subscriptions

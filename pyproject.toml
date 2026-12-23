@@ -23,7 +23,7 @@ kcoral = [
 gpu-run = "kda.gpu_run:main"
 
 [dependency-groups]
-host = ["hmz>=0.4.5"]
+host = ["hmz[kimi,tui]==0.5.0b1"]
 dev = ["pydantic>=2", "pytest>=9.0.3"]
 wandb = ["wandb>=0.19"]
 

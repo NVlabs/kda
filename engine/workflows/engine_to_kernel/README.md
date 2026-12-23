@@ -25,7 +25,7 @@ stages. For a pilot or inventory alone, add `-p through=pilot` or
 `-p through=scan` to match the brief.
 
 ```sh
-hmz exec -f "$EDA/workflows/engine_to_kernel" \
+hmz run -f "$EDA/workflows/engine_to_kernel" \
   -a engineer=codex/gpt-6:high -a reviewer=claude/claude-opus-5-5:high \
   -p budget.duration=PT3H --backup none "Execute BRIEF.md"
 ```
