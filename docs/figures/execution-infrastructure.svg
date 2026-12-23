@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="308" viewBox="0 0 560 308" font-family="Arial, Helvetica, sans-serif">
+<title>KDA isolated execution: agent container, scheduler vs. frozen judge, and multi-backend GPU pool</title>
+<rect width="560" height="308" fill="#FFFFFF"/>
+
+<!-- ============ 1. Top: Isolated Agent Container ============ -->
+<rect x="64" y="8" width="432" height="62" rx="12" fill="#FFFFFF" stroke="#3F4954" stroke-width="1.7" stroke-dasharray="6 3.5"/>
+<!-- Crossed-out GPU chip icon -->
+<g transform="translate(168 39)">
+  <g stroke="#50595A" stroke-width="2.4" stroke-linecap="round">
+    <line x1="-8" y1="-21" x2="-8" y2="-15"/>
+    <line x1="0"  y1="-21" x2="0"  y2="-15"/>
+    <line x1="8"  y1="-21" x2="8"  y2="-15"/>
+    <line x1="-8" y1="15"  x2="-8" y2="21"/>
+    <line x1="0"  y1="15"  x2="0"  y2="21"/>
+    <line x1="8"  y1="15"  x2="8"  y2="21"/>
+    <line x1="-21" y1="-8" x2="-15" y2="-8"/>
+    <line x1="-21" y1="0"  x2="-15" y2="0"/>
+    <line x1="-21" y1="8"  x2="-15" y2="8"/>
+    <line x1="15"  y1="-8" x2="21"  y2="-8"/>
+    <line x1="15"  y1="0"  x2="21"  y2="0"/>
+    <line x1="15"  y1="8"  x2="21"  y2="8"/>
+  </g>
+  <rect x="-15" y="-15" width="30" height="30" rx="5" fill="#FFFFFF" stroke="#50595A" stroke-width="2.4"/>
+  <rect x="-7" y="-7" width="14" height="14" rx="2" fill="#E2E8F0" stroke="#8A8B8C" stroke-width="1.4"/>
+  <line x1="-18" y1="18" x2="18" y2="-18" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <line x1="-18" y1="18" x2="18" y2="-18" stroke="#A31F34" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<text x="306" y="34" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">Isolated Agent Container</text>
+<text x="306" y="55" font-size="14" fill="#50595A" text-anchor="middle">CPU-only · <tspan font-weight="700" fill="#A31F34">no GPU access</tspan></text>
+
+<!-- ============ 2. Arrows: gpu-run vs. submit ============ -->
+<!-- Left arrow: gpu-run / any command -->
+<line x1="142" y1="70" x2="142" y2="110" stroke="#50595A" stroke-width="2"/>
+<path d="M142 120 L136 109 L148 109 Z" fill="#50595A"/>
+<text x="152" y="90" font-size="14.5" font-weight="700" fill="#1A1A1A">gpu-run</text>
+<text x="152" y="107" font-size="13" fill="#50595A">any command</text>
+
+<!-- Right arrow: submit / kernel files only -->
+<line x1="418" y1="70" x2="418" y2="110" stroke="#1F6FB5" stroke-width="2"/>
+<path d="M418 120 L412 109 L424 109 Z" fill="#1F6FB5"/>
+<text x="408" y="90" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="end">submit</text>
+<text x="408" y="107" font-size="13" fill="#1F6FB5" font-weight="700" text-anchor="end">kernel files only</text>
+
+<!-- ============ 3. Middle: Scheduler vs. Frozen Judge ============ -->
+<!-- Left: GPU Scheduler -->
+<rect x="14" y="122" width="254" height="72" rx="11" fill="#F2F4F7" stroke="#8A8B8C" stroke-width="1.5"/>
+<text x="141" y="152" font-size="17.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">GPU Scheduler</text>
+<text x="141" y="176" font-size="14" fill="#50595A" text-anchor="middle">leases a clean GPU per job</text>
+
+<!-- Right: Frozen Judge (snowflake in upper-left corner, Judge centered) -->
+<rect x="292" y="122" width="254" height="72" rx="11" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.5"/>
+<g transform="translate(322 144) scale(0.85)" stroke="#1F6FB5" stroke-width="2.1" stroke-linecap="round">
+  <line x1="0" y1="-12" x2="0" y2="12"/>
+  <line x1="-10.4" y1="-6" x2="10.4" y2="6"/>
+  <line x1="-10.4" y1="6" x2="10.4" y2="-6"/>
+  <polyline points="-3.4,-8.6 0,-5.6 3.4,-8.6" fill="none"/>
+  <polyline points="-3.4,8.6 0,5.6 3.4,8.6" fill="none"/>
+  <polyline points="-9.2,-1.6 -4.9,-2.8 -5.9,-7.4" fill="none"/>
+  <polyline points="9.2,1.6 4.9,2.8 5.9,7.4" fill="none"/>
+  <polyline points="-5.9,7.4 -4.9,2.8 -9.2,1.6" fill="none"/>
+  <polyline points="5.9,-7.4 4.9,-2.8 9.2,-1.6" fill="none"/>
+</g>
+<text x="419" y="152" font-size="17.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Judge</text>
+<text x="419" y="176" font-size="14" fill="#0B3D6B" text-anchor="middle">frozen, read-only evaluation</text>
+
+<!-- ============ 4. Unified dispatch arrows to Backends ============ -->
+<path d="M141 194 L141 212 L419 212 L419 194" fill="none" stroke="#50595A" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="280" cy="212" r="3.5" fill="#50595A"/>
+<line x1="280" y1="212" x2="280" y2="225" stroke="#50595A" stroke-width="1.8"/>
+<path d="M280 233 L274 223 L286 223 Z" fill="#50595A"/>
+
+<!-- ============ 5. Bottom: Multi-Backend GPU Pool ============ -->
+<rect x="14" y="234" width="532" height="66" rx="12" fill="#EEF6DD" stroke="#76B900" stroke-width="1.6"/>
+<rect x="26" y="222" width="124" height="21" rx="5" fill="#E4F2C7" stroke="#76B900" stroke-width="1.3"/>
+<text x="88" y="237" font-size="13.5" font-weight="700" fill="#000000" text-anchor="middle">GPU Backends</text>
+
+<!-- 4 backend cards -->
+<rect x="26" y="249" width="120" height="42" rx="8" fill="#FFFFFF" stroke="#B7D97A" stroke-width="1.2"/>
+<text x="86" y="267" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">Bare-Metal</text>
+<text x="86" y="283" font-size="11.5" font-weight="700" fill="#50595A" text-anchor="middle">local</text>
+
+<rect x="156" y="249" width="119" height="42" rx="8" fill="#FFFFFF" stroke="#B7D97A" stroke-width="1.2"/>
+<text x="215.5" y="267" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">Docker</text>
+<text x="215.5" y="283" font-size="11.5" font-weight="700" fill="#50595A" text-anchor="middle">local</text>
+
+<rect x="285" y="249" width="119" height="42" rx="8" fill="#FFFFFF" stroke="#B7D97A" stroke-width="1.2"/>
+<text x="344.5" y="267" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">Slurm</text>
+<text x="344.5" y="283" font-size="11.5" font-weight="700" fill="#1F6FB5" text-anchor="middle">remote</text>
+
+<rect x="414" y="249" width="120" height="42" rx="8" fill="#FFFFFF" stroke="#B7D97A" stroke-width="1.2"/>
+<text x="474" y="267" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">KCoral</text>
+<text x="474" y="283" font-size="11.5" font-weight="700" fill="#1F6FB5" text-anchor="middle">remote</text>
+</svg>

@@ -1,0 +1,234 @@
+{
+  "description": "Real KDA forward prefill inputs captured from moonshotai/Kimi-Linear-48B-A3B-Instruct (rev e1df551) on GSM8K and MATH-500 prompts; see kda-forward/README.md in the dataset.",
+  "files": {
+    "README.md": {
+      "sha256": "a2f2d3c07eaf4405a13fdb790d1219c9ad91f2f477bbffd6210391ac7592c7a4",
+      "size": 2974
+    },
+    "gsm8k-8shot/layer00.safetensors": {
+      "sha256": "3ff4789c9d660aea36d8f2065323c88fcbacbe6d10889c645ad3e8a2eb3c8885",
+      "size": 80699344
+    },
+    "gsm8k-8shot/layer05.safetensors": {
+      "sha256": "cfb1566613d342e3c370a2b42237533acee617f939708daa378a43c088ff9011",
+      "size": 80699344
+    },
+    "gsm8k-8shot/layer10.safetensors": {
+      "sha256": "5b60baec2feabbf32451290716b9ad98f58707f138d9c61f6c37e9260243300b",
+      "size": 80699344
+    },
+    "gsm8k-8shot/layer14.safetensors": {
+      "sha256": "8a51c199acc0aff603bb50b97852ce029182912adaac818c212b97f03e035e53",
+      "size": 80699344
+    },
+    "gsm8k-8shot/layer18.safetensors": {
+      "sha256": "704315d2715010c34074a623ae67afc98eaee682de111c5100efc4622e57a36f",
+      "size": 80699344
+    },
+    "gsm8k-8shot/layer25.safetensors": {
+      "sha256": "f27dce1a1d98bf6842f8987a7647503a5fe6697c422cd7f066ee0c3bea07dee0",
+      "size": 80699344
+    },
+    "gsm8k-8shot/meta.json": {
+      "sha256": "52423510b984d3ef05ffbee368fe703251a293b221c051e056294715fcb16b35",
+      "size": 15329
+    },
+    "gsm8k-batch32/layer00.safetensors": {
+      "sha256": "39ccf3e5c9a5938f323b88d754f2960c72d3188c6a7891d1c4d339b5976eb512",
+      "size": 227466804
+    },
+    "gsm8k-batch32/layer05.safetensors": {
+      "sha256": "3652f88fea7b31a3633ea12b8f9fb424933c758482fdcb0806023a941ad20409",
+      "size": 227466804
+    },
+    "gsm8k-batch32/layer10.safetensors": {
+      "sha256": "3fca4951c8631828fd34f35bcf52055d3d65d24c783309c8c1f2ab58101fa322",
+      "size": 227466804
+    },
+    "gsm8k-batch32/layer14.safetensors": {
+      "sha256": "6e2bdb00c59476a90b3ed4f1cb66e248f51c0c381115652f849a57af3c82ba11",
+      "size": 227466804
+    },
+    "gsm8k-batch32/layer18.safetensors": {
+      "sha256": "fb5fbb2d50ba9cbb8eba32df04610c81900bdf258d8dc436b167d3d0b915a6ff",
+      "size": 227466804
+    },
+    "gsm8k-batch32/layer25.safetensors": {
+      "sha256": "9b3ccf473a120478eded3fa58ef3da0ebaf5e4126855919a6acbefbbe5adc5ce",
+      "size": 227466804
+    },
+    "gsm8k-batch32/meta.json": {
+      "sha256": "78dd7fe8f0ee23e81dba4ba7136233b8862c1a2247f8cb2c6e0a01a409b6ee4d",
+      "size": 31270
+    },
+    "math500-batch32/layer00.safetensors": {
+      "sha256": "6ada03ec43e8a7100ed58a1f9a9f71cd172d4cd801756fb7248cde8d881d8ecc",
+      "size": 249593524
+    },
+    "math500-batch32/layer05.safetensors": {
+      "sha256": "aa0d5921b40d12b6448bbea2d6eb5eee195722e020a2dab8c9ae486b7bfb6ab9",
+      "size": 249593524
+    },
+    "math500-batch32/layer10.safetensors": {
+      "sha256": "cce07f3f2de1e25e89305ad84b2fe0968d521c7fb898f52edeabda558107aa75",
+      "size": 249593524
+    },
+    "math500-batch32/layer14.safetensors": {
+      "sha256": "8148d85d128b591671e2d80b8cec84457c6fd1b4fd84053ad98e55c81d58f44f",
+      "size": 249593524
+    },
+    "math500-batch32/layer18.safetensors": {
+      "sha256": "d87a755985619c1bc10949be78b19bf1b9df2e2bcc285c17f25ea474179d6b11",
+      "size": 249593524
+    },
+    "math500-batch32/layer25.safetensors": {
+      "sha256": "42195214e8f94c6b56db49e1009f1241ab15fddf5d67cb4f3b24328e8190820a",
+      "size": 249593524
+    },
+    "math500-batch32/meta.json": {
+      "sha256": "7ef40b4b7fd57f3a8a1ebbb2ab31a9e876c94c57177a7e1f47adf9009615dd16",
+      "size": 34215
+    },
+    "math500-multi-4096/layer00.safetensors": {
+      "sha256": "5f3496e5eb326f1f83b36b5fe305bc7e215a1019969d793b33100ef655433d03",
+      "size": 203850072
+    },
+    "math500-multi-4096/layer05.safetensors": {
+      "sha256": "494c5b99153c0a7cbcfd46f6c2961a69fb13c9c11af01e4636e99deb0f0eb6a9",
+      "size": 203850072
+    },
+    "math500-multi-4096/layer10.safetensors": {
+      "sha256": "e4053eedf43b3012ffa4ed76a0a48ac6aec634781bf430edcf32c4590b2296c0",
+      "size": 203850072
+    },
+    "math500-multi-4096/layer14.safetensors": {
+      "sha256": "b29f869a0b06be574cb9cef9fade910610e642422cececdd574806deb292c38b",
+      "size": 203850072
+    },
+    "math500-multi-4096/layer18.safetensors": {
+      "sha256": "c1d5e464bedc438fd25e7b0ffe368b74688f88995f67ea13dba9e306a22cba58",
+      "size": 203850072
+    },
+    "math500-multi-4096/layer25.safetensors": {
+      "sha256": "4afad34adfdd57cccc30544357df51e8d3b86eb3f3505be43b76fffba8b0f3cc",
+      "size": 203850072
+    },
+    "math500-multi-4096/meta.json": {
+      "sha256": "4de1569fac2509235c4efed6b9764d354a504ed4a39eed7677c1db85d3a37130",
+      "size": 36087
+    },
+    "math500-multi-8192/layer00.safetensors": {
+      "sha256": "c2baa6c84903b65c9d5663c55e820077dfc9039fbe0462d32f618ae4f7185300",
+      "size": 405356000
+    },
+    "math500-multi-8192/layer05.safetensors": {
+      "sha256": "4fcf1b55a4146564105e5e199277e79d10b293558455cddf2bd99aa4528f449f",
+      "size": 405356000
+    },
+    "math500-multi-8192/layer10.safetensors": {
+      "sha256": "61c3d4225d5bf078f410c075e2796edc73f0101bd4c404062f138fa1af56ab21",
+      "size": 405356000
+    },
+    "math500-multi-8192/layer14.safetensors": {
+      "sha256": "9ebfc0afefe75d9c543709a307f0d245958d355bc06b0c48dad516b8bf8a4481",
+      "size": 405356000
+    },
+    "math500-multi-8192/layer18.safetensors": {
+      "sha256": "dccbb7c821609b631997e56877d26f63146489089de6ff8c4de6b26395cb7f9b",
+      "size": 405356000
+    },
+    "math500-multi-8192/layer25.safetensors": {
+      "sha256": "35b0378f0e6e1263be984cd8c0e63aba86c597edc68778f7c6ebfe6d808d5561",
+      "size": 405356000
+    },
+    "math500-multi-8192/meta.json": {
+      "sha256": "fc370f1597430db4cf4d538dcd1b3a3d64326e7bbb94b204bbc6d88d8a2b8788",
+      "size": 70724
+    },
+    "params/layer00.safetensors": {
+      "sha256": "316203eeb0cd8f418a846d26dbdd7ed7173a62eb4e6d77b160fb5be18bbae5d2",
+      "size": 16656
+    },
+    "params/layer01.safetensors": {
+      "sha256": "00ab777d591363cae79eebb6f2b8141606956c5e8644fc0fb42628fcb5a05a8a",
+      "size": 16656
+    },
+    "params/layer02.safetensors": {
+      "sha256": "b72d5039f501b90e7bd29b3545729f34aacdfd442cde19d59ec58e0dfd58fe88",
+      "size": 16656
+    },
+    "params/layer04.safetensors": {
+      "sha256": "32aeb0ea5a458ae1f14ff721eb37dcf940daf781eb5f11c498acf65d90cc0009",
+      "size": 16656
+    },
+    "params/layer05.safetensors": {
+      "sha256": "12780586b313a898c29bb07ff52476c03860d10c2fb42932250145f7bc678a08",
+      "size": 16656
+    },
+    "params/layer06.safetensors": {
+      "sha256": "814a3acfe4356fe5ed5fdfbcf67e07d33ed94f8c1857d690baea7fbab7729ba0",
+      "size": 16656
+    },
+    "params/layer08.safetensors": {
+      "sha256": "69906103c7c2f92d17a0a725ee623c572ac0a1e259a8e23fce322a478a6d4017",
+      "size": 16656
+    },
+    "params/layer09.safetensors": {
+      "sha256": "239b8e5bcc890771c8a2119c0a86d277b0233d77bc929ec5c1912842711c611b",
+      "size": 16656
+    },
+    "params/layer10.safetensors": {
+      "sha256": "4b2ed5a2a7f4a57fd2a2a74b406ed52f85b5aab437cdd0575acff1b5bff2ad59",
+      "size": 16656
+    },
+    "params/layer12.safetensors": {
+      "sha256": "c61df55ac10ec90829d746f0fff4a89748de9eed63b9c6e9a160693b166cce8f",
+      "size": 16656
+    },
+    "params/layer13.safetensors": {
+      "sha256": "479c0de4e3a04f706057449bd52b889bcbeaf0c5e1d7a9ac8ba789f4fc550ba1",
+      "size": 16656
+    },
+    "params/layer14.safetensors": {
+      "sha256": "bed536305dcf419a12445cbb11d34673449b0d66432a734644ad599332f60aef",
+      "size": 16656
+    },
+    "params/layer16.safetensors": {
+      "sha256": "b091ceb1e93ce671e918bbe748bf78574308c1743c877eca4d6864cbf731de2a",
+      "size": 16656
+    },
+    "params/layer17.safetensors": {
+      "sha256": "4e78c7e48182755e9e7d1b355e8d63ff2a2337afe7811deb5cfab72d8989a64e",
+      "size": 16656
+    },
+    "params/layer18.safetensors": {
+      "sha256": "fb3afc7a13795c24c3578501f984eefc51db62247d9a72f839749d9b36b5de0e",
+      "size": 16656
+    },
+    "params/layer20.safetensors": {
+      "sha256": "2aa3cd7628db74f64de156ce4bc4e49882b14f5f80bc6e0f8883688407484f6b",
+      "size": 16656
+    },
+    "params/layer21.safetensors": {
+      "sha256": "c3c3c62c1d37b399a024e800b92c337e9dc85e77c54f576d9a3330df3147f6d6",
+      "size": 16656
+    },
+    "params/layer22.safetensors": {
+      "sha256": "881a02e8a7b7bcb62423916bfd17ded7b8b309ec4264cfc5821f6d46556b9ecd",
+      "size": 16656
+    },
+    "params/layer24.safetensors": {
+      "sha256": "a81bbc02dbc86210161b229033f20e06999a8ed8f46bb5078a01a07171aecdb9",
+      "size": 16656
+    },
+    "params/layer25.safetensors": {
+      "sha256": "d8eb0cd0521c998f81c35df85c9df2654e33ab562b5ba2f7c89f647ccfb5a20f",
+      "size": 16656
+    }
+  },
+  "folder": "kda-forward",
+  "name": "kda-forward",
+  "repo_id": "humanfia-lab/kda-datasets",
+  "repo_type": "dataset",
+  "revision": "a58812a628745b06f489086ab89fb5dfb8ca4200"
+}

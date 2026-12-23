@@ -1,0 +1,24 @@
+name = "dsa_attention"
+pack = "mlsys26"
+definition = "dsa_sparse_attention_h16_ckv512_kpe64_topk2048_ps64"
+languages = ["cute", "cuda", "triton", "tilelang", "tirx"]
+gpu_count = 1
+datasets = []
+
+[runtime]
+default = "kda"
+tilelang = "kda:tilelang"
+tirx = "kda:tirx"
+
+[eval]
+runner = "script"
+entry = "eval.py"
+prewarm = true
+prewarm_timeout_s = 600
+timeout_s = 1800
+
+[size_policy]
+any = [
+  { axis = "num_tokens", large_min = 16 },
+  { axis = "num_pages", large_min = 16384 },
+]

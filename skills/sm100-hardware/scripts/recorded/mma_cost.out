@@ -1,0 +1,109 @@
+# Recorded GB300 output of mma_cost.cu: each block is one run, plain or under ./lock.sh boost|base.
+== mma_cost plain
+# mma_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2070 MHz
+A smem  cg1 elect          M=128 N= 32 dalt=0 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=0 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.60] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg2 elect          M=256 N= 32 dalt=0 | lat    186 [  186-  186] | commit   103 [ 103- 103] | issue4   71 [ 71- 71] | cyc/MMA   39.00 [ 39.00- 39.00] | math floor  16.0 | smem B/MMA/SM  4608 -> 118.2 B/clk
+A tmem  cg2 elect          M=256 N= 32 dalt=0 | lat    152 [  152-  152] | commit   103 [ 103- 103] | issue4   63 [ 63- 63] | cyc/MMA   18.55 [ 18.55- 18.55] | math floor  16.0 | smem B/MMA/SM   512 ->  27.6 B/clk
+A smem  cg1 tid0           M=128 N= 32 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  16.0 | smem B/MMA/SM  5120 ->  86.7 B/clk
+A tmem  cg1 tid0           M=128 N= 32 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  16.0 | smem B/MMA/SM  1024 ->  17.9 B/clk
+A smem  cg1 elect          M=128 N= 32 dalt=1 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=1 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.60] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=0 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=0 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N= 64 dalt=0 | lat    202 [  202-  202] | commit   103 [ 103- 103] | issue4   71 [ 71- 71] | cyc/MMA   43.00 [ 43.00- 43.00] | math floor  32.0 | smem B/MMA/SM  5120 -> 119.1 B/clk
+A tmem  cg2 elect          M=256 N= 64 dalt=0 | lat    168 [  168-  168] | commit   103 [ 103- 103] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  1024 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N= 64 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  32.0 | smem B/MMA/SM  6144 -> 104.0 B/clk
+A tmem  cg1 tid0           M=128 N= 64 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  32.0 | smem B/MMA/SM  2048 ->  35.9 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=1 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=1 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=0 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=0 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=128 dalt=0 | lat    234 [  234-  234] | commit   103 [ 103- 103] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  6144 ->  96.0 B/clk
+A tmem  cg2 elect          M=256 N=128 dalt=0 | lat    200 [  200-  200] | commit   103 [ 103- 103] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  2048 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=128 dalt=0 | lat    243 [  243-  243] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   63.99 [ 63.99- 63.99] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 tid0           M=128 N=128 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   63.98 [ 63.98- 63.98] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=1 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=1 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=256 dalt=0 | lat    264 [  264-  264] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 elect          M=128 N=256 dalt=0 | lat    230 [  230-  230] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=256 dalt=0 | lat    298 [  298-  298] | commit   103 [ 103- 103] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A tmem  cg2 elect          M=256 N=256 dalt=0 | lat    264 [  264-  264] | commit   103 [ 103- 103] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  4096 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=256 dalt=0 | lat    353 [  353-  353] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA  127.99 [127.99-127.99] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 tid0           M=128 N=256 dalt=0 | lat    351 [  351-  351] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA  127.98 [127.98-127.98] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+clock 2070 MHz
+err=no error
+rc=0
+== mma_cost boost
+# mma_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2070 MHz
+A smem  cg1 elect          M=128 N= 32 dalt=0 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=0 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.61] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg2 elect          M=256 N= 32 dalt=0 | lat    186 [  186-  186] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   39.00 [ 39.00- 39.00] | math floor  16.0 | smem B/MMA/SM  4608 -> 118.2 B/clk
+A tmem  cg2 elect          M=256 N= 32 dalt=0 | lat    152 [  152-  152] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   18.55 [ 18.55- 18.55] | math floor  16.0 | smem B/MMA/SM   512 ->  27.6 B/clk
+A smem  cg1 tid0           M=128 N= 32 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  16.0 | smem B/MMA/SM  5120 ->  86.7 B/clk
+A tmem  cg1 tid0           M=128 N= 32 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  16.0 | smem B/MMA/SM  1024 ->  17.9 B/clk
+A smem  cg1 elect          M=128 N= 32 dalt=1 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=1 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.61] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=0 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=0 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N= 64 dalt=0 | lat    202 [  202-  202] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   43.00 [ 43.00- 43.00] | math floor  32.0 | smem B/MMA/SM  5120 -> 119.1 B/clk
+A tmem  cg2 elect          M=256 N= 64 dalt=0 | lat    168 [  168-  168] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  1024 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N= 64 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  32.0 | smem B/MMA/SM  6144 -> 104.0 B/clk
+A tmem  cg1 tid0           M=128 N= 64 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  32.0 | smem B/MMA/SM  2048 ->  35.9 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=1 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=1 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=0 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=0 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=128 dalt=0 | lat    234 [  234-  234] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  6144 ->  96.0 B/clk
+A tmem  cg2 elect          M=256 N=128 dalt=0 | lat    200 [  200-  200] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  2048 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=128 dalt=0 | lat    243 [  243-  243] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   63.99 [ 63.99- 63.99] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 tid0           M=128 N=128 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   63.98 [ 63.98- 63.98] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=1 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=1 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=256 dalt=0 | lat    264 [  264-  264] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 elect          M=128 N=256 dalt=0 | lat    230 [  230-  230] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=256 dalt=0 | lat    298 [  298-  298] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A tmem  cg2 elect          M=256 N=256 dalt=0 | lat    264 [  264-  264] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  4096 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=256 dalt=0 | lat    353 [  353-  353] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA  127.99 [127.99-127.99] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 tid0           M=128 N=256 dalt=0 | lat    351 [  351-  351] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA  127.98 [127.98-127.98] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+clock 2070 MHz
+err=no error
+rc=0
+== mma_cost base
+# mma_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 1259 MHz
+A smem  cg1 elect          M=128 N= 32 dalt=0 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=0 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.61] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg2 elect          M=256 N= 32 dalt=0 | lat    186 [  186-  186] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   39.00 [ 39.00- 39.00] | math floor  16.0 | smem B/MMA/SM  4608 -> 118.2 B/clk
+A tmem  cg2 elect          M=256 N= 32 dalt=0 | lat    152 [  152-  152] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   18.55 [ 18.55- 18.55] | math floor  16.0 | smem B/MMA/SM   512 ->  27.6 B/clk
+A smem  cg1 tid0           M=128 N= 32 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  16.0 | smem B/MMA/SM  5120 ->  86.7 B/clk
+A tmem  cg1 tid0           M=128 N= 32 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  16.0 | smem B/MMA/SM  1024 ->  17.9 B/clk
+A smem  cg1 elect          M=128 N= 32 dalt=1 | lat    152 [  152-  152] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   40.00 [ 40.00- 40.00] | math floor  16.0 | smem B/MMA/SM  5120 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 32 dalt=1 | lat    118 [  118-  118] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   18.60 [ 18.60- 18.61] | math floor  16.0 | smem B/MMA/SM  1024 ->  55.0 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=0 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=0 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N= 64 dalt=0 | lat    202 [  202-  202] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   43.00 [ 43.00- 43.00] | math floor  32.0 | smem B/MMA/SM  5120 -> 119.1 B/clk
+A tmem  cg2 elect          M=256 N= 64 dalt=0 | lat    168 [  168-  168] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  1024 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N= 64 dalt=0 | lat    160 [  160-  160] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   59.09 [ 59.09- 59.09] | math floor  32.0 | smem B/MMA/SM  6144 -> 104.0 B/clk
+A tmem  cg1 tid0           M=128 N= 64 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   57.08 [ 57.08- 57.08] | math floor  32.0 | smem B/MMA/SM  2048 ->  35.9 B/clk
+A smem  cg1 elect          M=128 N= 64 dalt=1 | lat    168 [  168-  168] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   48.00 [ 48.00- 48.00] | math floor  32.0 | smem B/MMA/SM  6144 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N= 64 dalt=1 | lat    134 [  134-  134] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   32.00 [ 32.00- 32.00] | math floor  32.0 | smem B/MMA/SM  2048 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=0 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=0 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=128 dalt=0 | lat    234 [  234-  234] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  6144 ->  96.0 B/clk
+A tmem  cg2 elect          M=256 N=128 dalt=0 | lat    200 [  200-  200] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  2048 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=128 dalt=0 | lat    243 [  243-  243] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA   63.99 [ 63.99- 63.99] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 tid0           M=128 N=128 dalt=0 | lat    158 [  158-  158] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA   63.98 [ 63.98- 63.98] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=128 dalt=1 | lat    200 [  200-  200] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  8192 -> 128.0 B/clk
+A tmem  cg1 elect          M=128 N=128 dalt=1 | lat    166 [  166-  166] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA   64.00 [ 64.00- 64.00] | math floor  64.0 | smem B/MMA/SM  4096 ->  64.0 B/clk
+A smem  cg1 elect          M=128 N=256 dalt=0 | lat    264 [  264-  264] | commit    86 [  86-  86] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 elect          M=128 N=256 dalt=0 | lat    230 [  230-  230] | commit    86 [  86-  86] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A smem  cg2 elect          M=256 N=256 dalt=0 | lat    298 [  298-  298] | commit   102 [ 102- 102] | issue4   71 [ 71- 71] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+A tmem  cg2 elect          M=256 N=256 dalt=0 | lat    264 [  264-  264] | commit   102 [ 102- 102] | issue4   63 [ 63- 63] | cyc/MMA  128.00 [128.00-128.00] | math floor 128.0 | smem B/MMA/SM  4096 ->  32.0 B/clk
+A smem  cg1 tid0           M=128 N=256 dalt=0 | lat    353 [  353-  353] | commit   104 [ 104- 104] | issue4  216 [216-216] | cyc/MMA  127.99 [127.99-127.99] | math floor 128.0 | smem B/MMA/SM 12288 ->  96.0 B/clk
+A tmem  cg1 tid0           M=128 N=256 dalt=0 | lat    351 [  351-  351] | commit   104 [ 104- 104] | issue4  208 [208-208] | cyc/MMA  127.98 [127.98-127.98] | math floor 128.0 | smem B/MMA/SM  8192 ->  64.0 B/clk
+clock 1259 MHz
+err=no error
+rc=0

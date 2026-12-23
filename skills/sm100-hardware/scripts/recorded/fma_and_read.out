@@ -1,0 +1,9 @@
+# Recorded GB300 output of fma_and_read.cu (after the FP64 exp start-value fix), without job-runner status
+# lines.
+FP64 FMA: 1.26 TFLOPS  (2.00 DFMA/clk/SM @2.07GHz)
+FP32 FMA: 71.75 TFLOPS  (114.03 FFMA/clk/SM)
+FP64 exp: 31.047 Gexp/s  (0.099 exp/clk/SM; sample sum 252.5)
+read BW (1 x1024 thr/SM): 4.85 TB/s
+read BW (2 x1024 thr/SM): 6.71 TB/s
+read BW (4 x1024 thr/SM): 6.54 TB/s
+read BW (8 x1024 thr/SM): 6.50 TB/s

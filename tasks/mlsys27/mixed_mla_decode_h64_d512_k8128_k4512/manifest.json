@@ -1,0 +1,214 @@
+{
+  "description": "Mixed FP8/FP4 MLA decode inputs (flash_mla_with_kvcache) captured from deepseek-ai/DeepSeek-V4.1-Flash serving AgentX request shapes with SGLang 684fea8a, batches 1-8; see mixed-mla-decode/README.md in the dataset.",
+  "files": {
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/0448686eab268a9b6cb93f704e24842659325db2f55268b877398c89a031096c.safetensors": {
+      "sha256": "faae27f9b8a80a75f3082612cc4f459a9e399274c9b51c8dd4a5170953b91158",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/14ee41f2f9290d8216f7e57ec60bf3def336e4dd6a42b1d1b0bd2944c416e8f0.safetensors": {
+      "sha256": "51b1c909c2c03ccfe69a0780b573e75e255847eec6897a41d4865c5ec0179f55",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/18c9184466d7f6741f69e6614c3713bd2be86a1e9fa12febcfcfed8bd31a68a1.safetensors": {
+      "sha256": "de95cf6d3c1010b909a6dd70f174e9f6e2c5ddd48973b2d65b195239cfa49de0",
+      "size": 540760
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/19021ff96ea4438a43cfc8250f03b32972ff065c51329d18c588a46d8447058a.safetensors": {
+      "sha256": "d50cfbf1c0cd2814bcd1db17ebf97d1329cde1bb95fd97c3b72cab28d0362f84",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/1bb171e6766ea7e5033a4a81f74bed14487d73476bf8ef6bf88b012ad2224ecc.safetensors": {
+      "sha256": "3118c1e902d52312b7e8dcf58599c8ed884040bcedec6046e1bf11114067d39f",
+      "size": 2175064
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/296b15b7bc69b664e887902aa9dd832f2c4fb170c9186b141fcf764e04ea68ae.safetensors": {
+      "sha256": "5948cbaa77df68c965c2241e4035ea065ef8feb33287fc600017b0620cf66968",
+      "size": 8272
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/2a7b22a150d491478decdd63e36e44a3d53c9b35264a9b928918a684b9a69bff.safetensors": {
+      "sha256": "7f836751cbb39b2f305db1716a04725fd25ec176e68da1af0544df7f1889897e",
+      "size": 1104
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/2fb91253bd9490a4207de98d305651d2b376b4a9987fcc83d2e615627c739c6c.safetensors": {
+      "sha256": "5fa7cb5389a47329706534af6633aaec3ed448eb0d466a23d259a09cf8fdaaf7",
+      "size": 6224
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/3041eb51fd4d75b73d16000d460c1674aaa144e515872692bdd387a121180e14.safetensors": {
+      "sha256": "3c720c7247f1ebe3e2746e4d61d668cef88358ac677beab9bc150988647ce884",
+      "size": 1616
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/36c8b507c97db4024e11098608be640577fda649c182063c3ce5e76c91730e37.safetensors": {
+      "sha256": "b5025dd3fe98cde18aa8465e88e5ccc091a5345a8a2e2ae5df6f9a5851bbf39d",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/45c7a0e8636943e2583a8ab6731be0d1d55d3bed0107de305aaf399ed1355c68.safetensors": {
+      "sha256": "126183779e49ab3a6b0b5872c937dabfdbda3802ae8364011cc79dd66998cc01",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/477a095b1f3934efc17015a289db0b7357d4fef9230d4124fd8a24c72b66ace9.safetensors": {
+      "sha256": "86323169821d5f77767478b19a2fcbec2d4fa4c7e530b31027e967bf9ed368c0",
+      "size": 14856280
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/49eab189a8387fef983e2191bdbecf4cfd2b8bc8d565962a585b8899c483a1f4.safetensors": {
+      "sha256": "7520f059ee9035f3ce0c383dab3d744a8641270435d60c45f3475a03a22270db",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/4cbf91b98d493d5e20af20c50ea818a8ff27d1d840df2f174864382a2930dffc.safetensors": {
+      "sha256": "38e7f4ba1ccbe886a1662a71546e1d97215b732d59303902b5daca3448f6a90f",
+      "size": 36944
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/5c56011f108a9f6dfaa1294bc5e1a8951a8f29044e302568dc181badd3112fe3.safetensors": {
+      "sha256": "1336e9179793c50523cddbc39f1cf9e380f56164e17dd926dfe8a98830540f64",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/67e127de05b7ec1b6956d264fadcc5ea053868f0d7ce54eef75b01f91cd51699.safetensors": {
+      "sha256": "22ae73ab4210e9c8abffedbe80c81495550ac6dd591c42547812066606088830",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/6f8951d3eab0bd72ab1232b60566a5d1399b0fb8b01ff2e74ee375ed5befd7ff.safetensors": {
+      "sha256": "9aa69739925bba7b7c7cd750a53e8a5265ac3da54bac778b53eb12c577926954",
+      "size": 135256
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/70c6b905f5971c5cd79bdaaa60a3fa7721d538a475a22c6ec64f1530f6316f07.safetensors": {
+      "sha256": "d7841807d9024a9f53d02ac0a1bc7a0237e7fd8e289af55932294accf0c2a61e",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/749342843da857cc073394b50bc463fe2bcb46ffb0a932f1eafa29a988c2b951.safetensors": {
+      "sha256": "72afee9aaf079a207064dd0a3ec4e1ecf89eb8c5e9c509f1797f3fb67fd12a21",
+      "size": 262232
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/76eb6392e2fe17b48205bc37e442e762e803756a4216e95c9b2ad70191c6ecda.safetensors": {
+      "sha256": "678a9b7e9633112d6fd65b1556fc5330a56a85536daa2dede17aa6071dfe514d",
+      "size": 4176
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/79f64727fe6abcc10abe84351321a721a0a1a732a4243979ad0a2b799b28049f.safetensors": {
+      "sha256": "abbf515bd08334af60d284b46d4b5eb19ef49589cdc3e6a6123580605effe460",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/87dc65411d844b83af62582cd5cab0c30cce71dbf3ae7c1fd3f35d7319785634.safetensors": {
+      "sha256": "c352ff0713ea328ee01ce0d3aee2a5acbda160003a0a772ec74e71fc773d0c64",
+      "size": 16464
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/89453276c8973d51bc4fb666a2295b983a8768e3a54967c47ae28f52564bc7a8.safetensors": {
+      "sha256": "a5677b7b71cf654f8ecd54d561bbc26049a121cd4ac50ac700f213e761eb0425",
+      "size": 592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/89e293b0130128f0a5b79994c52cb8ade66d72ed8e050d5ebf587e32aff8c84d.safetensors": {
+      "sha256": "8c002b5aab780ca254ce8a20d35963f2e5dc224e7dfb800ea1670dd660d4e990",
+      "size": 524376
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/8bae7dbf396fa091678d8dbabef9511a03f2125437892c11c6f96dd0de246817.safetensors": {
+      "sha256": "59045731feff124272c1dfe5c6b471190966350d5aa9d3f115fd68336b38f5ee",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/95599ea1eb5929f4a18fc9592a86f3598764e29b7f9cd3625c7a957529e4fe20.safetensors": {
+      "sha256": "aac66424d9aef35e22e547985db06db5c7399f50bac97dd14b9d0e546e9f7257",
+      "size": 405592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/95aa82ba193f8717559b3a94cb4af76add53633ff788ac6e480f665e89594daa.safetensors": {
+      "sha256": "c86caeb141b5e3493e987d1d3d76419021ea11c276037468c01ae399a83f074b",
+      "size": 4165720
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a0ad075e383f9466140b3b0894e0531f734c3b60ddf9c1e44100145007700cad.safetensors": {
+      "sha256": "46ec903eafa630f479382077e78356564a74ff9453f4e5051d5a9e9014f90214",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a4f0606fdefd8edcb4157bb98f2c130e35cc95525df10ce5258821161eff54d1.safetensors": {
+      "sha256": "b9ae87daa1728191e930eb444034df1e4f6f76b12d33ecf27f4683ad8b38c844",
+      "size": 1081432
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a54ba77e6fc70f35cceac7bb171b5b1fbf55415fd4fe5328f7ddcb5959290a98.safetensors": {
+      "sha256": "a2619957bd363df8c50094a38bd96fc18af294fbf23b28c5a2e8dfe1088d48fc",
+      "size": 270424
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a813129ae2e93fde8e1f74ac48a12c9a4133e9c9623b11bd467ac61058c9ac39.safetensors": {
+      "sha256": "d14452649fc6d437b2cab94821a84b37867c59c3bfbbb7df7c3add0aa754f095",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a96361171acb779db5e97b1d03fa8cbc648a8d036bd616c88ec51975279d1c95.safetensors": {
+      "sha256": "56d32a71a1c9295f94d4364de5683e4085661c9cc043da0c6b8d27770c9f79ca",
+      "size": 8294488
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/a9b61231a81efc2b984bfc422d552f94426f0f1f91780dcc8938ff59ac3092bb.safetensors": {
+      "sha256": "8d53886aad302a9f1f34ef884ffb55d8f4359237dabc4d75daed381af2d6ab77",
+      "size": 270424
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/aa883f321f932330ca60d9442712f76c9af3987705274b81f1f1668870e56953.safetensors": {
+      "sha256": "1ade209bf4d4bdc3e7d9c1cdeb57c8ce99d915cff77259b0dea61d99686bf287",
+      "size": 5013592
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/b2abc66dfb3035d552ade336b31b7b06cee181660eb48d18568d87606b0bceb4.safetensors": {
+      "sha256": "3a079b8f07a477c311a4a70a1ca88d67b58b34e1469113fbd9764062efe087da",
+      "size": 540760
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/b779ffba7d911e6831944b33a1b6cc51a98a13ff86bdcd5e66a4fec25166b28b.safetensors": {
+      "sha256": "95516b90dae456abf9543b38b686425b8d300e67d7589eef0cbd8c4122f10255",
+      "size": 328
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/bdfa45e992f47b801dcd32640427c12c33a0646ea42cdf635307ace7e39896f1.safetensors": {
+      "sha256": "181d704731221aeb86b2893a58210e9009fbe08e7e2b3bba0a68b87381372e23",
+      "size": 65624
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/c3594bb30fb8b940ae9e0a86f10359b4cafb5f6fda48f561073995dcb9c20c80.safetensors": {
+      "sha256": "3959c282df739a133fcd7f3e60d5b439121d2692aea61ba17ea04e76b465e724",
+      "size": 131160
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/ccd5a82959241ecef6c2a731c4746f19606d6f900de6d0f7f182e51bf71c3dbf.safetensors": {
+      "sha256": "1a421c78c6c39117ba8093e40a7fce33840de6c03cb66094d175f2cb7c2c9163",
+      "size": 135256
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/cffc61782aff95cc8b80e1ce8f070a0ba9fb19e4974a8174ddbb5bfcebfdb3bf.safetensors": {
+      "sha256": "5687241322dfec405da3df98018a364dd0dc4dc381bc361f370b7d5581993fba",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/d1eee86ce547a0d9561d1871e36af9ac4597220c4319fc359173af3467147961.safetensors": {
+      "sha256": "6249c6196287c5d33f8d9f34f64e8f0c3de13769e3ec2abff4798ced5d0898aa",
+      "size": 135256
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/d244f3996e3ce707b3a4ac254055f027d76e0c8a9b98a1f042bf510acf77484f.safetensors": {
+      "sha256": "b73a8f140f3c39d6c9d051127423f6c98c00b68fff44e952ad11a9358c37e02c",
+      "size": 4176
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/d80cdc6f89ac8fb195f7496dc10dd7846aefa065889f8e70f0820be1d38735d8.safetensors": {
+      "sha256": "13fbb5d52d69db6c97384793e69ff87886082a01fcf855c4c23795b23cc3b909",
+      "size": 135256
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/dbbcd737432d2969bc060f368e294ae92195a39687a8c0c6c480340d0ec00f35.safetensors": {
+      "sha256": "6265ff53f647e409bc1bc334ba06b48c99c586a5185c0b6ea300d06f20064705",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/e2cde2871f26627c69f5df7c6642e418d6e54b07b698fdfb4bf144ebdf9ea69a.safetensors": {
+      "sha256": "35b31658868b389d59f7761bfe043061d664b129e9ad4d358467ee8630da5b03",
+      "size": 2322520
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/e51e3e4fbc2877d3ee353f839bb15f428582504718f51884178d066b661cd8ae.safetensors": {
+      "sha256": "a861197d117a6021ed5ef70f57939a96dc9e87627a1ac7a63addfaa745425c1f",
+      "size": 589912
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/e8bc42fd882faf24cd66fced1353149e76387b503919dabc785bba9977810c93.safetensors": {
+      "sha256": "d43443325f28c4c09567fbf96a615841349698add65b376d81b6ea316c3c0c31",
+      "size": 13713496
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/ef98d549c4e0dea3c5ebad9d19019664706c16e11c52a60f6af094ef0f1340cf.safetensors": {
+      "sha256": "28e67a10c926a84b9a28dd4b1ac8b3c2f05fa84a3a8fd41ab9d57672eaf80617",
+      "size": 2128
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/f13a318a9a7c94e3cb1d42491f156102e0be4eb99af51bab7bc9328eead82d52.safetensors": {
+      "sha256": "e02e6bc87584cff6b48286c3df9303837f5654c4046b048f933e7631e6288449",
+      "size": 196696
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/f4485d050c354361eff01fb5758de164a7bbc2084dafbbbe7aae3837f195c066.safetensors": {
+      "sha256": "3f8e491bf20a6f383dfabd08f3c39fd117709283d0e60f433b6908aff2f7ab78",
+      "size": 5382232
+    },
+    "mixed_mla_decode_deepseek41_h64_d512_k8128_k4512/fc27207eb16c8f79472f0efe259110a9ad84675b8a6d06074de9b8ab4fd278ce.safetensors": {
+      "sha256": "e7e0c01c17c06a9093e229f0e9fea7288b86cbd5a7bea544cde4d980da0074df",
+      "size": 2128
+    }
+  },
+  "folder": "mixed-mla-decode",
+  "name": "mixed-mla-decode",
+  "repo_id": "humanfia-lab/kda-datasets",
+  "repo_type": "dataset",
+  "revision": "3aa68996a1789b36173456c898d8f3ffc3d56d9a"
+}

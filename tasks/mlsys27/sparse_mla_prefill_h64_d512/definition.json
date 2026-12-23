@@ -1,0 +1,98 @@
+{
+  "name": "sparse_mla_prefill_h64_d512",
+  "op_type": "sparse_mla",
+  "description": "Sparse Multi-head Latent Attention for prefill, with BF16 Q and a BF16 latent workspace. K and V are the same latent vector. Each query has its own sparse index list and length; visibility is fully specified by these inputs, with no additional causal mask. One softmax includes all valid selected slots and a per-head zero-value sink. Queries with no selected keys return zero. Cache dequantization, index selection, Q normalization/rotary embedding and output projection are outside this operator.",
+  "tags": [
+    "model:deepseek-v4.1-flash",
+    "status:draft",
+    "parallelism:unsharded",
+    "stage:prefill"
+  ],
+  "axes": {
+    "M": {
+      "type": "var",
+      "description": "Runtime number of token rows."
+    },
+    "Nkv": {
+      "type": "var",
+      "description": "Number of latent vectors in the engine workspace."
+    },
+    "H": {
+      "type": "const",
+      "value": 64
+    },
+    "D": {
+      "type": "const",
+      "value": 512
+    },
+    "KVH": {
+      "type": "const",
+      "value": 1
+    },
+    "TopK": {
+      "type": "var",
+      "description": "Selected slots per query: 128 or 640."
+    }
+  },
+  "inputs": {
+    "Q": {
+      "shape": [
+        "M",
+        "H",
+        "D"
+      ],
+      "dtype": "bfloat16"
+    },
+    "KV": {
+      "shape": [
+        "Nkv",
+        "KVH",
+        "D"
+      ],
+      "dtype": "bfloat16"
+    },
+    "indices": {
+      "shape": [
+        "M",
+        "KVH",
+        "TopK"
+      ],
+      "dtype": "int32",
+      "description": "Physical workspace indices; -1 or indices >= Nkv are ignored."
+    },
+    "topk_length": {
+      "shape": [
+        "M"
+      ],
+      "dtype": "int32",
+      "description": "Only slots before this per-query length are considered."
+    },
+    "attn_sink": {
+      "shape": [
+        "H"
+      ],
+      "dtype": "float32",
+      "description": "Per-head zero-value sink logit; -inf disables, +inf forces zero output."
+    },
+    "sm_scale": {
+      "shape": null,
+      "dtype": "float32",
+      "description": "Model default 1/sqrt(512)."
+    }
+  },
+  "outputs": {
+    "O": {
+      "shape": [
+        "M",
+        "H",
+        "D"
+      ],
+      "dtype": "bfloat16"
+    }
+  },
+  "constraints": [
+    "M >= 1",
+    "Nkv >= 1"
+  ],
+  "reference": "import math\nimport torch\n\n@torch.no_grad()\ndef run(Q, KV, indices, topk_length, attn_sink, sm_scale):\n    \"\"\"Per-query sparse BF16 latent attention, including the zero-value sink.\"\"\"\n    result = torch.empty_like(Q)\n    slots = torch.arange(indices.shape[-1], device=Q.device)\n    sink = attn_sink.float()[None, :, None]\n    for start in range(0, Q.shape[0], 16):\n        end = min(start + 16, Q.shape[0])\n        ids = indices[start:end, 0].long()\n        valid = ((ids >= 0) & (ids < KV.shape[0]) &\n                 (slots[None] < topk_length[start:end, None]))\n        values = KV[ids.clamp(0, KV.shape[0] - 1), 0].float()\n        values = values.masked_fill(~valid[..., None], 0)\n        logits = torch.bmm(Q[start:end].float(), values.transpose(1, 2)) * float(sm_scale)\n        logits.masked_fill_(~valid[:, None], -torch.inf)\n        # Empty rows return zero even when the sink is disabled with -inf.\n        empty = ~valid.any(-1)\n        row_sink = sink.expand(end - start, -1, -1)\n        row_sink = torch.where(empty[:, None, None], 0.0, row_sink)\n        probabilities = torch.softmax(torch.cat((logits, row_sink), -1), -1)[..., :-1]\n        probabilities = torch.where(torch.isposinf(sink), 0.0, probabilities)\n        result[start:end] = torch.bmm(probabilities, values).to(Q.dtype)\n    return result\n"
+}

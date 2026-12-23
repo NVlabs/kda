@@ -1,0 +1,20 @@
+name = "mixed_mla_decode_h64_d512_k8128_k4512"
+pack = "mlsys27"
+definition = "mixed_mla_decode_h64_d512_k8128_k4512"
+languages = ["cute", "cuda", "triton", "tilelang", "tirx"]
+gpu_count = 1
+datasets = ["mixed-mla-decode"]
+
+[runtime]
+default = "kda:sglang"
+agent_image = "self"
+
+[eval]
+runner = "trace"
+entry = "trace.json"
+prewarm = true
+prewarm_timeout_s = 1800
+timeout_s = 1800
+
+[size_policy]
+all_large = true

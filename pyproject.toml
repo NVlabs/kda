@@ -1,0 +1,45 @@
+[project]
+name = "kernel-design-agents"
+version = "0.1.0"
+description = "Workflows, GPU skills, and independent evaluation for coding agents that optimize CUDA kernels."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "docker>=7.1.0",
+    "huggingface-hub>=0.34",
+    "nvidia-ml-py>=13.610.43",
+]
+
+[project.optional-dependencies]
+kcoral = [
+    "kcoral @ git+https://github.com/mlc-ai/kcoral.git@dfcf30cce88d20d83ca892448722dd5fe1ab6f65",
+]
+
+[project.scripts]
+# The host-native counterpart of the container's broker client; a Docker-free
+# agent gets it on PATH from this project's environment.
+gpu-run = "kda.gpu_run:main"
+
+[dependency-groups]
+host = ["hmz>=0.4.5"]
+dev = ["pydantic>=2", "pytest>=9.0.3"]
+wandb = ["wandb>=0.19"]
+
+[build-system]
+requires = ["uv_build>=0.9.2,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["host", "dev", "wandb"]
+
+# The Docker GPU environment installs the package on Python 3.12.
+[tool.uv.dependency-groups]
+host = {requires-python = ">=3.13"}
+
+[tool.uv.build-backend]
+module-name = "kda"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

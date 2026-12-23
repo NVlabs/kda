@@ -1,0 +1,8 @@
+format = "0"
+type = "flow"
+id = "engine_to_kernel"
+name = "Engine to kernel"
+description = "Measure a serving engine, select independent kernel tasks and capture a verified batch."
+
+[entries.engine_to_kernel]
+function = "__init__:engine_to_kernel"

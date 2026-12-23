@@ -1,0 +1,22 @@
+name = "moe"
+pack = "mlsys26"
+definition = "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048"
+languages = ["cute", "cuda", "triton", "tilelang", "tirx"]
+gpu_count = 1
+datasets = ["moe-fp8-block-scale"]
+
+[runtime]
+default = "kda"
+tilelang = "kda:tilelang"
+tirx = "kda:tirx"
+
+[eval]
+runner = "script"
+entry = "eval.py"
+prewarm = true
+prewarm_timeout_s = 1800
+timeout_s = 1800
+
+[size_policy]
+axis = "seq_len"
+large_min = 512

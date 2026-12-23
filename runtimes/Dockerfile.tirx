@@ -1,0 +1,65 @@
+# syntax=docker/dockerfile:1
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Build with docker build -f runtimes/Dockerfile.tirx -t kda:tirx .
+ARG KDA_IMAGE=kda
+FROM ${KDA_IMAGE}
+
+# TIRx uses TVM FFI 0.1.16 in its own image.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --python /opt/kda/.venv/bin/python --only-binary :all: --no-deps \
+        apache-tvm-tirx==0.1.0 apache-tvm-ffi==0.1.16 \
+        apache-tvm-ffi-orcjit==0.1.3 ml-dtypes==0.7.0 threadpoolctl==3.7.0 \
+    && uv pip check --python /opt/kda/.venv/bin/python
+
+# Take only NumSim, the native frontend and dump_kernel from the public wheel.
+# The full harness includes a separate agent stack and pins different versions
+# of NumPy, NVRTC and CuTe DSL. Keep its wiki and solution catalogue out.
+RUN --mount=type=tmpfs,target=/tmp/upstream \
+    uv pip install --python /opt/kda/.venv/bin/python --no-cache --no-deps \
+        --only-binary :all: --target /tmp/upstream tirx-harness==0.1.3 \
+    && cd /tmp/upstream \
+    && mkdir -p /opt/tirx/tirx_harness /opt/tirx/licenses \
+    && cp -R tirx_harness/numsim tirx_harness/_report.py tirx_harness/dump_kernel.py /opt/tirx/tirx_harness/ \
+    && cp -R tirx_harness-*.dist-info/licenses /opt/tirx/licenses/tirx-harness \
+    && rm -f /opt/tirx/tirx_harness/numsim/AGENTS.md /opt/tirx/tirx_harness/numsim/CLAUDE.md
+
+# NumSim compiles generated Rust code at runtime. Fetch its locked crates at
+# image build time so the agent can work without network access.
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
+ENV PATH=/opt/cargo/bin:${PATH}
+RUN arch="$(uname -m)" && case "$arch" in \
+        x86_64) sha=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13 ;; \
+        aarch64) sha=62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125 ;; \
+        *) exit 1 ;; esac \
+    && curl -fsSL "https://static.rust-lang.org/rustup/archive/1.29.4/$arch-unknown-linux-gnu/rustup-init" -o /tmp/rustup-init \
+    && echo "$sha  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain 1.95.0 \
+    && rm /tmp/rustup-init \
+    && cd /opt/tirx/tirx_harness/numsim/engine-rs/artifact-template \
+    && cargo vendor --locked -s ../Cargo.toml /opt/tirx/cargo-vendor \
+    && printf '%s\n' \
+       '[source.crates-io]' 'replace-with = "vendored-sources"' '' \
+       '[source.vendored-sources]' 'directory = "/opt/tirx/cargo-vendor"' '' \
+       '[net]' 'offline = true' > /opt/cargo/config.toml \
+    && chmod -R a+rX /opt/rustup /opt/cargo /opt/tirx
+
+# Copy the DSL and leave upstream KDA and GDN solutions out of the image.
+RUN --mount=type=tmpfs,target=/tmp/upstream \
+    uv pip install --python /opt/kda/.venv/bin/python --no-cache --no-deps \
+        --only-binary :all: --target /tmp/upstream tirx-kernels==0.1.3 \
+    && cd /tmp/upstream \
+    && mkdir -p /opt/tirx/tirx_kernels \
+    && cp -R tirx_kernels/__init__.py tirx_kernels/tirx_lite /opt/tirx/tirx_kernels/ \
+    && cp -R tirx_kernels-*.dist-info/licenses /opt/tirx/licenses/tirx-kernels \
+    && chmod -R a+rX /opt/tirx/tirx_kernels /opt/tirx/licenses
+
+# Expose the selected modules to the kernel interpreter only.
+RUN python -c "import sysconfig; from pathlib import Path; \
+    Path(sysconfig.get_path('purelib'), 'kda_tirx.pth').write_text('/opt/tirx\n')" \
+    && python -B -c 'import tvm_tirx, tvm_ffi, tirx_harness.numsim.checkers, tirx_harness.dump_kernel'
+
+COPY runtimes/tirx/check.py /opt/tirx/check.py
+RUN --network=none python -B /opt/tirx/check.py

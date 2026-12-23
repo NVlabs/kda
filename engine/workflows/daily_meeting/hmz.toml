@@ -1,0 +1,17 @@
+format = "0"
+type = "flow"
+id = "daily_meeting"
+name = "Daily meeting"
+description = "Agree a project with the human, then run a fleet of agents on it a day at a time."
+
+[entries.kickoff]
+function = "__init__:kickoff"
+
+[entries.daily_meeting]
+function = "__init__:daily_meeting"
+
+[entries.brainstorm]
+function = "__init__:brainstorm"
+
+[entries.fleet]
+function = "__init__:fleet"

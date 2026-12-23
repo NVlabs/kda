@@ -1,0 +1,9 @@
+format = "0"
+type = "flow"
+id = "flame_chase_timed_offline"
+name = "Flame chase, offline and timed"
+description = "Two offline chasers taking turns on the task, each in a fresh session cut off after turn_hours, until the budget is spent."
+
+[entries.flame_chase_timed_offline]
+function = "__init__:flame_chase_timed_offline"
+name = "Flame chase, offline and timed"

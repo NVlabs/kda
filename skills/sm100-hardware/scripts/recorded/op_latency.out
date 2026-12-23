@@ -1,0 +1,5 @@
+# Recorded GB300 output of op_latency.py with op_latency.cu, without
+# job-runner status lines and compiler warnings.
+grid 1 nt 32: shfl 35.9 | redux.max 34.2 | lds 34.5 | bar.sync(+lds) 50.1 | ballot+popc 46.3 | atoms(lane0)+shfl 189.3 | ffma 23.3 | shfl64 xor x5 158.9 | atom.acq_rel.gpu 1580.4 | atom.relaxed.gpu 841.0 | ld.cg (L2) 325.2 | expf 49.1
+grid 1 nt 256: shfl 37.0 | redux.max 34.2 | lds 34.6 | bar.sync(+lds) 63.1 | ballot+popc 48.4 | atoms(lane0)+shfl 191.5 | ffma 23.3 | shfl64 xor x5 160.9 | atom.acq_rel.gpu 1576.9 | atom.relaxed.gpu 839.9 | ld.cg (L2) 317.6 | expf 54.0
+grid 152 nt 256: shfl 36.9 | redux.max 34.2 | lds 34.6 | bar.sync(+lds) 63.1 | ballot+popc 48.4 | atoms(lane0)+shfl 191.4 | ffma 23.3 | shfl64 xor x5 161.1 | atom.acq_rel.gpu 1514.5 | atom.relaxed.gpu 1287.9 | ld.cg (L2) 374.5 | expf 49.2

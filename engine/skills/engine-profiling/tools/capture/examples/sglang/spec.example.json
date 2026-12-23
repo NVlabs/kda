@@ -1,0 +1,25 @@
+{
+  "window": "/tmp/kcap.window",
+  "on_import": {
+    "sglang.srt.managers.scheduler": "recorder:install"
+  },
+  "points": {
+    "rmsnorm": {
+      "target": "sglang.srt.layers.layernorm:RMSNorm.forward_cuda",
+      "quota": 2,
+      "inplace": [
+        "residual"
+      ]
+    },
+    "moe": {
+      "target": "sglang.srt.layers.moe.fused_moe_triton.layer:FusedMoE.forward",
+      "props": "points:topk_props",
+      "quota": 4
+    },
+    "attention": {
+      "target": "sglang.srt.layers.radix_attention:RadixAttention.forward",
+      "key": "points:batch_key",
+      "quota": 0
+    }
+  }
+}

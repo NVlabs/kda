@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Client for KDA's GPU job manager inside an agent container.
+
+Usage:
+  gpu-run [--gpus N] [--timeout S] [--lock-clock MHZ] [-d|--detach] [--json] [--] <cmd> [args...]
+  gpu-run status [job_id] [--json]
+  gpu-run ps [--json]
+  gpu-run logs <job_id> [--tail N] [-f|--follow]
+  gpu-run wait [job_id] [--timeout S] [--json]
+  gpu-run cancel <job_id> [--json]
+
+``gpu-run <cmd>`` snapshots the workspace, submits the job to the broker socket
+(``/workspace/.runs/gpu.sock``), says its id, streams its output and exits with
+its exit code. A job that has no GPU within 30 s stays queued: gpu-run says
+where it stands and exits 75, and ``gpu-run wait <id>`` waits for it. Nothing
+but ``gpu-run cancel`` ends a job: a gpu-run that is interrupted leaves it
+running. ``--wait`` waits to the end whatever the queue; ``-d`` returns once the
+job is submitted. Exit 125 means gpu-run failed, not the command.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import posixpath
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+SOCKET_PATH = "/workspace/.runs/gpu.sock"
+WORKSPACE = "/workspace"
+REPO_ROOT = "/workspace/repo"
+NO_PERMISSION = 4
+MAX_MHZ = 10_000
+START_ENVIRON = "/proc/1/environ"
+# Exit statuses of gpu-run's own (``docker run`` uses 125 too).
+STILL_RUNNING = 75
+BACKEND_ERROR = 125
+# How long gpu-run waits for a GPU before it leaves the job queued and says so.
+START_WINDOW_S = 30.0
+# The broker protocol this client speaks (see ``kda.backends.jobs.PROTOCOL``).
+PROTOCOL = 2
+SHELL_ENV = frozenset({"PWD", "OLDPWD", "SHLVL", "_"})
+SUBCOMMANDS = frozenset({"status", "ps", "logs", "wait", "cancel"})
+
+USAGE = (
+    "usage:\n"
+    "  gpu-run [--gpus COUNT] [--timeout SECONDS] [--lock-clock MHZ] [-d|--detach] [--json] [--] <command> [args...]\n"
+    "  gpu-run status [job_id] [--json]\n"
+    "  gpu-run ps [--json]\n"
+    "  gpu-run logs <job_id> [--tail N] [-f|--follow]\n"
+    "  gpu-run wait [job_id] [--timeout SECONDS] [--json]\n"
+    "  gpu-run cancel <job_id> [--json]\n"
+)
+
+
+def _normalize_repo_arg(arg: str) -> str:
+    prefix = REPO_ROOT + "/"
+    if arg == REPO_ROOT or arg.startswith(prefix):
+        norm = posixpath.normpath(arg)
+        if norm == REPO_ROOT or norm.startswith(prefix):
+            return norm
+    if "=" in arg:
+        flag, sep, val = arg.partition("=")
+        if val == REPO_ROOT or val.startswith(prefix):
+            norm_val = posixpath.normpath(val)
+            if norm_val == REPO_ROOT or norm_val.startswith(prefix):
+                return f"{flag}{sep}{norm_val}"
+    return arg
+
+
+def _options(argv: list[str]):
+    """Parse submit flags: ``(timeout, gpus, lock_mhz, mode, as_json, cmd)`` or ``None``.
+
+    ``mode``: ``"start"`` (the default: wait, but leave a job with no GPU within
+    :data:`START_WINDOW_S` queued), ``"end"`` (``--wait``: wait to its end) or
+    ``"detach"`` (``-d``).
+    """
+    if argv and argv[0] == "submit":
+        argv = argv[1:]
+    int_opts: dict[str, int | None] = {
+        "--timeout": None,
+        "--gpus": 1,
+        "--lock-clock": None,
+    }
+    mode = "start"
+    as_json = False
+    while argv and argv[0] != "--":
+        tok = argv[0]
+        if tok in ("-d", "--detach", "--wait"):
+            mode = "end" if tok == "--wait" else "detach"
+            argv = argv[1:]
+            continue
+        if tok == "--json":
+            as_json = True
+            argv = argv[1:]
+            continue
+        name, eq, value = tok.partition("=")
+        if name not in int_opts:
+            break
+        if eq:
+            argv = argv[1:]
+        elif len(argv) < 2:
+            return None
+        else:
+            value, argv = argv[1], argv[2:]
+        if not value.isdecimal():
+            return None
+        int_opts[name] = int(value)
+
+    gpus = int_opts["--gpus"]
+    timeout = int_opts["--timeout"]
+    lock = int_opts["--lock-clock"]
+    if gpus is None or gpus < 1:
+        return None
+    if timeout is not None and timeout < 1:
+        return None
+    if lock is not None and not (0 < lock <= MAX_MHZ):
+        return None
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    if not argv:
+        return None
+    normalized_cmd = [_normalize_repo_arg(tok) for tok in argv]
+    return timeout, gpus, lock, mode, as_json, normalized_cmd
+
+
+def _exported() -> dict[str, str]:
+    """Variables exported or set inline beyond the container's starting environment."""
+    own = {k: v for k, v in os.environ.items() if k not in SHELL_ENV}
+    if os.getpid() == 1:
+        return own
+    try:
+        with open(START_ENVIRON, "rb") as fh:
+            entries = fh.read().decode("utf-8", "replace").split("\0")
+    except OSError:
+        return own
+    start = dict(e.split("=", 1) for e in entries if "=" in e)
+    return {k: v for k, v in own.items() if start.get(k) != v}
+
+
+def _git_state() -> dict[str, object]:
+    """The repository's commit, and whether a tracked file differs from it.
+
+    Asked here and not by the broker: git runs the commands its repository's own
+    configuration names (fsmonitor, filters), and those must stay in this container.
+    """
+    try:
+        lines = subprocess.run(
+            ["git", "--no-optional-locks", "status", "--porcelain=v2", "--branch"]
+            + ["--untracked-files=no", "--", ".", ":!benchmark.csv", ":!bench_results"],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=60,
+        ).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    sha = next(s.split()[-1] for s in lines if s.startswith("# branch.oid "))
+    return {"git_sha": sha, "git_dirty": any(not s.startswith("#") for s in lines)}
+
+
+def _resolve_cwd() -> str | None:
+    cwd = os.getcwd()
+    if cwd == REPO_ROOT:
+        return ""
+    if cwd.startswith(REPO_ROOT + "/"):
+        rel = os.path.relpath(cwd, REPO_ROOT)
+        return "" if rel == "." else rel
+    if cwd == WORKSPACE or cwd.startswith(WORKSPACE + "/"):
+        sys.stderr.write(f"gpu-run: invoke from {REPO_ROOT} (got {cwd})\n")
+        return None
+    return ""
+
+
+def _span(seconds: float) -> str:
+    seconds = max(0, round(seconds))
+    if seconds < 60:
+        return f"{seconds}s"
+    minutes, seconds = divmod(seconds, 60)
+    if minutes < 60:
+        return f"{minutes}m{seconds:02d}s"
+    return f"{minutes // 60}h{minutes % 60:02d}m"
+
+
+def describe(job: dict) -> str:
+    """Where the job stands, in one line: ``<state>: <detail>``."""
+    state = job.get("state", "unknown")
+    now = time.time()
+    began = job.get("started_at") or job.get("submitted_at") or now
+    took = _span((job.get("finished_at") or now) - began)
+    note = job.get("note")
+    code = job.get("exit_code")
+    if state == "queued" and job.get("phase") == "configuring":
+        detail = note or "starting"
+    elif state == "queued":
+        parts = [f"for {_span(now - (job.get('submitted_at') or now))}"]
+        if job.get("position") is not None:
+            # Arrival order: a later request that fits a free GPU may start sooner.
+            older = job["position"] - 1
+            parts.append(f"{older} older request{'' if older == 1 else 's'} waiting")
+        detail = ", ".join(parts) + (f"; {note}" if note else "")
+    elif state == "running":
+        where = job.get("slurm_job_id")
+        on = f" on pool node {where}" if where is not None else ""
+        gpus = job.get("gpus") or []
+        on += f", GPU {','.join(map(str, gpus))}" if gpus else ""
+        detail = f"for {took} of its {_span(job.get('timeout_s') or 0)} limit{on}"
+    elif state == "completed":
+        detail = f"exited 0 after {took}"
+    elif state == "timed_out":
+        limit = _span(job.get("timeout_s") or 0)
+        detail = f"hit its {limit} limit (exit 124); pass --timeout SECONDS for longer"
+    elif state == "failed" and job.get("backend_error"):
+        detail = f"in gpu-run, not in your command (exit {code}): {note}"
+    elif state == "failed":
+        detail = f"exited {code} after {took}" + (f": {note}" if note else "")
+    else:
+        detail = note or ""
+    return f"{state}: {detail}" if detail else state
+
+
+def format_job_summary(job: dict) -> str:
+    jid = job["job_id"]
+    lines = [
+        f"job_id: {jid}",
+        f"state: {describe(job)}",
+        f"log: {job.get('log_path') or f'.runs/jobs/{jid}/output.log'}",
+        f"out: {job.get('out_dir') or f'.runs/jobs/{jid}/out/'}",
+    ]
+    artifacts = job.get("artifacts") or []
+    if artifacts:
+        lines.append(f"artifacts: {', '.join(artifacts[:10])}")
+    return "\n".join(lines) + "\n"
+
+
+def _say(text: str) -> None:
+    sys.stderr.write(f"[gpu-run] {text}\n")
+    sys.stderr.flush()
+
+
+def _connect():
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        sock.connect(SOCKET_PATH)
+    except OSError as exc:
+        sock.close()
+        sys.stderr.write(f"gpu-run: cannot reach GPU broker at {SOCKET_PATH}: {exc}\n")
+        return None
+    return sock
+
+
+def _follow(sock, request: dict, *, window: float | None, as_json: bool) -> int:
+    """Send ``request`` (a waiting submit, or ``wait``), then follow the job: its id,
+    its notes, its output, and the line it ends with; its exit status.
+
+    A job still without a GPU ``window`` seconds after its id came stays queued
+    (exit 75). An interrupted gpu-run leaves the job running and prints how to reattach.
+    """
+    job: dict = {}
+    signalled: dict[str, int] = {}
+
+    def interrupt(signum, _frame):
+        signalled["code"] = 128 + signum
+        with contextlib.suppress(OSError):
+            sock.shutdown(socket.SHUT_RDWR)
+
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGINT, interrupt)
+    deadline: float | None = None  # from the moment the job has an id
+    answered = False
+    last_note = None
+    exit_code: int | None = None
+    buf = b""
+    with sock:
+        sock.sendall((json.dumps(request) + "\n").encode("utf-8"))
+        while exit_code is None:
+            granted = job.get("state", "queued") != "queued" or job.get("phase") in (
+                "configuring",
+                "running",
+            )
+            left = None if deadline is None or granted else deadline - time.monotonic()
+            try:
+                # Never 0: that would make the socket non-blocking.
+                sock.settimeout(None if left is None else max(left, 0.001))
+                chunk = sock.recv(65536)
+            except TimeoutError:
+                jid = job["job_id"]
+                _say(
+                    f"{jid} {describe(job)}; it stays queued, "
+                    f"wait for it with: gpu-run wait {jid}"
+                )
+                if as_json:
+                    sys.stdout.write(json.dumps(job) + "\n")
+                return STILL_RUNNING
+            except OSError:
+                chunk = b""
+            if not chunk:
+                break
+            buf += chunk
+            *lines, buf = buf.split(b"\n")
+            for line in lines:
+                msg = json.loads(line)
+                answered = answered or "clock" in msg
+                if "job" in msg:
+                    if not job:
+                        if msg.get("v") != PROTOCOL:
+                            _say("unsupported gpu-run protocol")
+                            return BACKEND_ERROR
+                        if request["op"] == "submit":
+                            _say(f"{msg['job']['job_id']} submitted")
+                        if window is not None:
+                            deadline = time.monotonic() + window
+                    job = msg["job"]
+                if msg.get("ok") is False:
+                    if "job" not in msg:
+                        _say(msg.get("error", "request failed"))
+                    exit_code = int(msg.get("exit", 1))
+                    break
+                if "exit" in msg:
+                    exit_code = int(msg["exit"])
+                    break
+                if "reset" in msg:
+                    _say(f"attempt {msg['reset']} reset: {msg.get('n', '')}")
+                elif "n" in msg and msg["n"] != last_note:
+                    last_note = msg["n"]
+                    _say(msg["n"])
+                elif msg.get("d") and not as_json:
+                    stream = sys.stderr if msg.get("s") == "err" else sys.stdout
+                    stream.write(msg["d"])
+                    stream.flush()
+    if exit_code is None or signalled:
+        jid = job.get("job_id")
+        if not jid:
+            # It may have been submitted all the same.
+            how = "interrupted" if signalled else "lost the GPU broker"
+            _say(
+                f"{how} before the job was confirmed; see gpu-run ps before "
+                "submitting it again"
+            )
+        elif signalled:
+            _say(f"{jid} keeps running; wait for it with: gpu-run wait {jid}")
+        else:
+            _say(f"lost the GPU broker; ask it about {jid} with: gpu-run status {jid}")
+        return signalled.get("code", BACKEND_ERROR)
+    if job:
+        jid = job["job_id"]
+        if exit_code == STILL_RUNNING and not is_done(job):
+            _say(f"{jid} {describe(job)}; wait again: gpu-run wait {jid}")
+        else:
+            out = f"; outputs in {job['out_dir']}" if job.get("artifacts") else ""
+            _say(f"{jid} {describe(job)}{out}")
+        if as_json:
+            sys.stdout.write(json.dumps(job) + "\n")
+    lock_mhz = request.get("lock_clock_mhz")
+    if lock_mhz is not None and not answered and request.get("op") == "submit":
+        _say("the broker did not confirm --lock-clock")
+        return NO_PERMISSION
+    return exit_code
+
+
+def is_done(job: dict) -> bool:
+    return job.get("state") in ("completed", "failed", "timed_out", "cancelled")
+
+
+def _run_subcommand(sub: str, rest: list[str]) -> int:
+    as_json = False
+    follow = False
+    tail: int | None = None
+    timeout: float | None = None
+    positional: list[str] = []
+
+    idx = 0
+    while idx < len(rest):
+        tok = rest[idx]
+        if tok == "--json":
+            as_json = True
+            idx += 1
+        elif tok in ("-f", "--follow") and sub == "logs":
+            follow = True
+            idx += 1
+        elif tok.startswith("--tail=") and sub == "logs":
+            val = tok.split("=", 1)[1]
+            if not val.isdecimal():
+                sys.stderr.write(USAGE)
+                return 2
+            tail = int(val)
+            idx += 1
+        elif tok == "--tail" and sub == "logs":
+            if idx + 1 >= len(rest) or not rest[idx + 1].isdecimal():
+                sys.stderr.write(USAGE)
+                return 2
+            tail = int(rest[idx + 1])
+            idx += 2
+        elif tok.startswith("--timeout=") and sub == "wait":
+            val = tok.split("=", 1)[1]
+            if not val.isdecimal() or int(val) < 1:
+                sys.stderr.write(USAGE)
+                return 2
+            timeout = float(val)
+            idx += 1
+        elif tok == "--timeout" and sub == "wait":
+            if (
+                idx + 1 >= len(rest)
+                or not rest[idx + 1].isdecimal()
+                or int(rest[idx + 1]) < 1
+            ):
+                sys.stderr.write(USAGE)
+                return 2
+            timeout = float(rest[idx + 1])
+            idx += 2
+        elif tok.startswith("-"):
+            sys.stderr.write(USAGE)
+            return 2
+        else:
+            positional.append(tok)
+            idx += 1
+
+    if sub in ("logs", "cancel") and len(positional) != 1:
+        sys.stderr.write(USAGE)
+        return 2
+    if sub in ("status", "wait") and len(positional) > 1:
+        sys.stderr.write(USAGE)
+        return 2
+    if sub == "ps" and positional:
+        sys.stderr.write(USAGE)
+        return 2
+
+    req: dict[str, object] = {"op": sub, "v": PROTOCOL}
+    if sub in ("status", "wait"):
+        req["job_id"] = positional[0] if positional else None
+        if sub == "wait" and timeout is not None:
+            req["timeout"] = timeout
+    elif sub in ("logs", "cancel"):
+        req["job_id"] = positional[0]
+        if sub == "logs":
+            req["follow"] = follow
+            if tail is not None:
+                req["tail"] = tail
+
+    sock = _connect()
+    if sock is None:
+        return BACKEND_ERROR
+    if sub == "wait":
+        req["replay"] = not as_json
+        return _follow(sock, req, window=None, as_json=as_json)
+    with sock, sock.makefile("rwb") as conn:
+        conn.write((json.dumps(req) + "\n").encode("utf-8"))
+        conn.flush()
+
+        if sub == "logs":
+            for raw in conn:
+                msg = json.loads(raw)
+                if msg.get("ok") is False:
+                    sys.stderr.write(f"gpu-run: {msg.get('error', 'failed')}\n")
+                    return int(msg.get("exit", 1))
+                if "reset" in msg:
+                    sys.stderr.write(
+                        f"[gpu-run] attempt {msg['reset']} reset: {msg.get('n', '')}\n"
+                    )
+                    sys.stderr.flush()
+                    continue
+                if "d" in msg:
+                    sys.stdout.write(msg["d"])
+                    sys.stdout.flush()
+                if msg.get("eof"):
+                    return 0
+            return 0
+
+        raw = conn.readline()
+        if not raw:
+            _say("lost the GPU broker before it answered")
+            return BACKEND_ERROR
+        msg = json.loads(raw)
+        if not msg.get("ok"):
+            sys.stderr.write(f"gpu-run: {msg.get('error', 'request failed')}\n")
+            return int(msg.get("exit", 1))
+        if sub == "ps":
+            jobs = msg.get("jobs") or []
+            if as_json:
+                sys.stdout.write(json.dumps(jobs) + "\n")
+            elif not jobs:
+                sys.stdout.write("no jobs\n")
+            else:
+                for job in jobs:
+                    cmd_str = " ".join(job.get("argv") or ())[:80]
+                    sys.stdout.write(
+                        f"{job['job_id']}  {describe(job)}  cmd={cmd_str}\n"
+                    )
+            return 0
+        job = msg["job"]
+        if as_json:
+            sys.stdout.write(json.dumps(job) + "\n")
+        else:
+            sys.stdout.write(format_job_summary(job))
+        return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args or args[0] in ("-h", "--help"):
+        sys.stderr.write(USAGE)
+        return 2 if not args else 0
+
+    if args[0] in SUBCOMMANDS:
+        return _run_subcommand(args[0], args[1:])
+
+    parsed = _options(args)
+    if parsed is None:
+        sys.stderr.write(USAGE)
+        return 2
+    timeout, gpu_count, lock_mhz, mode, as_json, cmd = parsed
+
+    rel = _resolve_cwd()
+    if rel is None:
+        return 2
+
+    request: dict[str, object] = {
+        "op": "submit",
+        "v": PROTOCOL,
+        "wait": mode != "detach",
+        "cwd": rel,
+        "argv": cmd,
+        "env": _exported(),
+        "gpus": gpu_count,
+        **_git_state(),
+    }
+    if timeout is not None:
+        request["timeout"] = timeout
+    if lock_mhz is not None:
+        request["lock_clock_mhz"] = lock_mhz
+
+    sock = _connect()
+    if sock is None:
+        return BACKEND_ERROR
+
+    if mode == "detach":
+        with sock, sock.makefile("rwb") as conn:
+            conn.write((json.dumps(request) + "\n").encode("utf-8"))
+            conn.flush()
+            raw = conn.readline()
+            if not raw:
+                _say(
+                    "lost the GPU broker before the job was confirmed; see gpu-run ps "
+                    "before submitting it again"
+                )
+                return BACKEND_ERROR
+            msg = json.loads(raw)
+            if not msg.get("ok", True):
+                sys.stderr.write(
+                    f"[gpu-run] {msg.get('error', 'submission refused')}\n"
+                )
+                return int(msg.get("exit", 1))
+            job = msg["job"]
+            if as_json:
+                sys.stdout.write(json.dumps(job) + "\n")
+            else:
+                sys.stdout.write(format_job_summary(job))
+                sys.stdout.write(f"wait for it with: gpu-run wait {job['job_id']}\n")
+            return 0
+
+    window = START_WINDOW_S if mode == "start" else None
+    return _follow(sock, request, window=window, as_json=as_json)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Build with docker build -f runtimes/Dockerfile.tilelang -t kda:tilelang .
+ARG KDA_IMAGE=kda
+FROM ${KDA_IMAGE}
+
+# Install only the missing TileLang wheels. Keep the locked GPU stack.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --python /opt/kda/.venv/bin/python --only-binary :all: --no-deps \
+        tilelang==0.1.16 cloudpickle==3.1.3 ml-dtypes==0.7.0 psutil==7.2.2 \
+        torch-c-dlpack-ext==0.1.5 z3-solver==4.15.4.0 \
+    && uv pip check --python /opt/kda/.venv/bin/python \
+    && python -B -c 'import torch, triton, tilelang; print(torch.__version__, triton.__version__, tilelang.__version__)'

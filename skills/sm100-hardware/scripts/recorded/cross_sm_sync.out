@@ -1,0 +1,38 @@
+# Recorded GB300 output of cross_sm_sync.cu, without
+# job-runner status lines and compiler warnings.
+pingpong relaxed peer blk   1 (sm 148 <-> sm 149): 1452 clk round trip
+pingpong relaxed peer blk   2 (sm 148 <-> sm 150): 1505 clk round trip
+pingpong relaxed peer blk   8 (sm 148 <-> sm  32): 1514 clk round trip
+pingpong relaxed peer blk  40 (sm 148 <-> sm  52): 1678 clk round trip
+pingpong relaxed peer blk  76 (sm 148 <-> sm  40): 1656 clk round trip
+pingpong relaxed peer blk  77 (sm 148 <-> sm  41): 1656 clk round trip
+pingpong relaxed peer blk 100 (sm 148 <-> sm  74): 1465 clk round trip
+pingpong relaxed peer blk 151 (sm 148 <-> sm 147): 1487 clk round trip
+pingpong rel/acq peer blk   1 (sm 148 <-> sm 149): 3036 clk round trip
+pingpong rel/acq peer blk   2 (sm 148 <-> sm 150): 3013 clk round trip
+pingpong rel/acq peer blk   8 (sm 148 <-> sm  32): 3062 clk round trip
+pingpong rel/acq peer blk  40 (sm 148 <-> sm  52): 2831 clk round trip
+pingpong rel/acq peer blk  76 (sm 148 <-> sm  40): 2812 clk round trip
+pingpong rel/acq peer blk  77 (sm 148 <-> sm  41): 2812 clk round trip
+pingpong rel/acq peer blk 100 (sm 148 <-> sm  74): 3017 clk round trip
+pingpong rel/acq peer blk 151 (sm 148 <-> sm 147): 3087 clk round trip
+gbar G=132 relaxed: last arrive -> first release 480 ns, -> last release 832 ns
+gbar G=132 relaxed: median last-arrive -> last-release 672 ns (min 512)
+gbar G=132 rel/acq: last arrive -> first release 640 ns, -> last release 896 ns
+gbar G=132 rel/acq: median last-arrive -> last-release 1056 ns (min 896)
+gbar G=152 relaxed: last arrive -> first release 384 ns, -> last release 704 ns
+gbar G=152 relaxed: median last-arrive -> last-release 704 ns (min 512)
+gbar G=152 rel/acq: last arrive -> first release 672 ns, -> last release 960 ns
+gbar G=152 rel/acq: median last-arrive -> last-release 960 ns (min 896)
+publish G=132 words/CTA    64 (  33.0 KB total) flag   : median last-write-start -> last-done 2912 ns (min 2816)
+publish G=132 words/CTA    64 (  33.0 KB total) tagged : median last-write-start -> last-done 8992 ns (min 8640)
+publish G=132 words/CTA   512 ( 264.0 KB total) flag   : median last-write-start -> last-done 9536 ns (min 9472)
+publish G=132 words/CTA   512 ( 264.0 KB total) tagged : median last-write-start -> last-done 63776 ns (min 63616)
+publish G=132 words/CTA  2048 (1056.0 KB total) flag   : median last-write-start -> last-done 32992 ns (min 32896)
+publish G=132 words/CTA  2048 (1056.0 KB total) tagged : median last-write-start -> last-done 254368 ns (min 254080)
+publish G=152 words/CTA    64 (  38.0 KB total) flag   : median last-write-start -> last-done 3360 ns (min 3328)
+publish G=152 words/CTA    64 (  38.0 KB total) tagged : median last-write-start -> last-done 9984 ns (min 9600)
+publish G=152 words/CTA   512 ( 304.0 KB total) flag   : median last-write-start -> last-done 10816 ns (min 10656)
+publish G=152 words/CTA   512 ( 304.0 KB total) tagged : median last-write-start -> last-done 73152 ns (min 72864)
+publish G=152 words/CTA  2048 (1216.0 KB total) flag   : median last-write-start -> last-done 37376 ns (min 37216)
+publish G=152 words/CTA  2048 (1216.0 KB total) tagged : median last-write-start -> last-done 291040 ns (min 290656)

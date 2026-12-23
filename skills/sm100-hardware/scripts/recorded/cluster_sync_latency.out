@@ -1,0 +1,6 @@
+# Recorded GB300 output of cluster_sync_latency.py with cluster_sync_latency.cu (mbarrier remote arrive: leaders
+# only), without compiler warnings.
+CL=16 grid=96: | cluster bar rel/acq 1358/1367 | cluster bar relaxed 520/523 | fence.cluster+bar relaxed 1385/1396 | mbarrier remote arrive 1379/1380 | global atom acq_rel 1251/1622 | store+threadfence+atom 1140/1446 | red.release (fire) 841/868 | store+atom relaxed 605/632
+CL= 8 grid=192: | cluster bar rel/acq 1184/1269 | cluster bar relaxed 502/531 | fence.cluster+bar relaxed 1216/1299 | mbarrier remote arrive 1217/1466 | global atom acq_rel 1258/1620 | store+threadfence+atom 1269/1602 | red.release (fire) 828/889 | store+atom relaxed 593/639
+CL= 2 grid=192: | cluster bar rel/acq 918/1005 | cluster bar relaxed 467/515 | fence.cluster+bar relaxed 941/1011 | mbarrier remote arrive 856/950 | global atom acq_rel 1223/1615 | store+threadfence+atom 1289/1592 | red.release (fire) 825/882 | store+atom relaxed 589/632
+CL= 1 grid=288: | global atom acq_rel 1526/1749 | store+threadfence+atom 1256/1784 | red.release (fire) 791/1175 | store+atom relaxed 555/665

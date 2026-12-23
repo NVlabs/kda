@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="358" viewBox="0 0 1160 358" font-family="Arial, Helvetica, sans-serif">
+<title>Overview of KDA: Outer definition workflow, parallel inner workflow with expert skills and isolated judge, and outer verification workflow</title>
+<rect width="1160" height="358" fill="#FFFFFF"/>
+
+<!-- ============ Top Endpoints: Stock Engine & Optimized Engine ============ -->
+<rect x="52" y="8" width="176" height="36" rx="18" fill="#F0F2F5" stroke="#8A8B8C" stroke-width="1.4"/>
+<text x="140" y="31.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Stock Engine</text>
+<line x1="140" y1="44" x2="140" y2="62" stroke="#50595A" stroke-width="2"/>
+<path d="M140 70 L134 60 L146 60 Z" fill="#50595A"/>
+
+<rect x="922" y="8" width="196" height="36" rx="18" fill="#E4F2C7" stroke="#76B900" stroke-width="1.6"/>
+<text x="1020" y="31.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Optimized Engine</text>
+<line x1="1020" y1="70" x2="1020" y2="52" stroke="#76B900" stroke-width="2.2"/>
+<path d="M1020 44 L1014 54 L1026 54 Z" fill="#76B900"/>
+
+<!-- ============ Stage 1: Engine -> Kernel (Outer Definition Workflow) ============ -->
+<rect x="16" y="84" width="248" height="220" rx="14" fill="#F5F8FC" stroke="#8FB4DC" stroke-width="1.5"/>
+<rect x="48" y="70" width="184" height="28" rx="6" fill="#E3EEFA" stroke="#1F6FB5" stroke-width="1.5"/>
+<circle cx="67" cy="84" r="9" fill="none" stroke="#0B3D6B" stroke-width="1.6"/>
+<text x="67" y="88.5" font-size="13" font-weight="700" fill="#0B3D6B" text-anchor="middle">1</text>
+<text x="84" y="89.5" font-size="15" font-weight="700" fill="#0B3D6B">Engine → Kernel</text>
+
+<text x="140" y="121" font-size="12.5" font-weight="700" fill="#1F6FB5" text-anchor="middle">Outer Workflow · Definition</text>
+
+<rect x="40" y="138" width="200" height="48" rx="10" fill="#FFFFFF" stroke="#B8CCE2" stroke-width="1.3"/>
+<text x="140" y="167.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Profile Engine</text>
+
+<line x1="140" y1="186" x2="140" y2="215" stroke="#1F6FB5" stroke-width="2"/>
+<path d="M140 223 L134.5 213.5 L145.5 213.5 Z" fill="#1F6FB5"/>
+
+<rect x="40" y="225" width="200" height="48" rx="10" fill="#FFFFFF" stroke="#B8CCE2" stroke-width="1.3"/>
+<text x="140" y="254.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Select Tasks</text>
+
+<!-- Straight Arrow 1 -> 2 -->
+<line x1="264" y1="194" x2="344" y2="194" stroke="#76B900" stroke-width="2.8"/>
+<path d="M353 194 L341 187.5 L341 200.5 Z" fill="#76B900"/>
+<text x="307" y="181" font-size="13.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Task</text>
+<text x="307" y="214" font-size="13.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Contracts</text>
+
+<!-- ============ Stage 2: Parallel Kernel Optimization (Centerpiece) ============ -->
+<rect x="354" y="84" width="452" height="220" rx="14" fill="#FAFCF7" stroke="#76B900" stroke-width="2"/>
+<rect x="448" y="70" width="264" height="28" rx="6" fill="#E4F2C7" stroke="#76B900" stroke-width="1.5"/>
+<circle cx="468" cy="84" r="9" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
+<text x="468" y="88.5" font-size="13" font-weight="700" fill="#1A1A1A" text-anchor="middle">2</text>
+<text x="485" y="89.5" font-size="15" font-weight="700" fill="#1A1A1A">Parallel Kernel Optimization</text>
+
+<!-- Expert Skills bar -->
+<rect x="376" y="108" width="408" height="38" rx="10" fill="#EEF6DD" stroke="#76B900" stroke-width="1.3"/>
+<text x="392" y="132" font-size="14" font-weight="700" fill="#2E5100">Expert Skills</text>
+<rect x="502" y="114" width="166" height="26" rx="13" fill="#FFFFFF" stroke="#76B900" stroke-width="1.2"/>
+<text x="585" y="131.5" font-size="13" font-weight="700" fill="#1A1A1A" text-anchor="middle">Hardware Knowledge</text>
+<rect x="678" y="114" width="94" height="26" rx="13" fill="#FFFFFF" stroke="#76B900" stroke-width="1.2"/>
+<text x="725" y="131.5" font-size="13" font-weight="700" fill="#1A1A1A" text-anchor="middle">Profiling</text>
+
+<!-- Arrow from Expert Skills down to Inner Workflow card -->
+<line x1="573" y1="146" x2="573" y2="160" stroke="#5B8F00" stroke-width="2.2"/>
+<path d="M573 167 L567.5 157.5 L578.5 157.5 Z" fill="#5B8F00"/>
+
+<!-- Stacked parallel Inner Workflow cards -->
+<rect x="390" y="182" width="394" height="106" rx="10" fill="#EDF3E4" stroke="#B7CE96" stroke-width="1.2"/>
+<rect x="383" y="175" width="394" height="106" rx="10" fill="#F6FAF0" stroke="#9AC066" stroke-width="1.3"/>
+<rect x="376" y="168" width="394" height="106" rx="10" fill="#FFFFFF" stroke="#5B8F00" stroke-width="1.6"/>
+
+<!-- Integrated header strip inside front card -->
+<path d="M386 168 H760 Q770 168 770 178 V196 H376 V178 Q376 168 386 168 Z" fill="#EEF6DD" stroke="#5B8F00" stroke-width="1.6"/>
+<line x1="376" y1="196" x2="770" y2="196" stroke="#B7CE96" stroke-width="1.2"/>
+<text x="392" y="186.5" font-size="12.5" font-weight="700" fill="#2E5100">Inner Workflow (e.g., Ralph Loop)</text>
+
+<!-- Batch badge right-aligned in header strip -->
+<rect x="678" y="172.5" width="80" height="19" rx="9.5" fill="#FFFFFF" stroke="#76B900" stroke-width="1.1"/>
+<text x="718" y="185.5" font-size="11.5" font-weight="700" fill="#2E5100" text-anchor="middle">×N parallel</text>
+
+<!-- Clean Agent <-> Isolated Judge loop inside Inner Workflow -->
+<rect x="392" y="214" width="136" height="40" rx="8" fill="#E3EEFA" stroke="#1F6FB5" stroke-width="1.3"/>
+<text x="460" y="239" font-size="14.5" font-weight="700" fill="#0B3D6B" text-anchor="middle">Coding Agent</text>
+
+<!-- Top arrow: Coding Agent -> Isolated Judge -->
+<line x1="528" y1="225" x2="594" y2="225" stroke="#1A1A1A" stroke-width="2"/>
+<path d="M602 225 L592 219.5 L592 230.5 Z" fill="#1A1A1A"/>
+<text x="564" y="218.5" font-size="11.5" font-weight="600" fill="#50595A" text-anchor="middle">kernel</text>
+
+<!-- Bottom arrow: Isolated Judge -> Coding Agent -->
+<line x1="602" y1="244" x2="536" y2="244" stroke="#50595A" stroke-width="1.8"/>
+<path d="M528 244 L538 238.5 L538 249.5 Z" fill="#50595A"/>
+<text x="565" y="259.5" font-size="11.5" font-weight="600" fill="#50595A" text-anchor="middle">feedback</text>
+
+<rect x="602" y="214" width="152" height="40" rx="8" fill="#E4F2C7" stroke="#76B900" stroke-width="1.3"/>
+<circle cx="621" cy="234" r="8.5" fill="#76B900"/>
+<path d="M616.8 234.2 L619.8 237.2 L625.5 230.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="239" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">Isolated Judge</text>
+
+<!-- Straight Arrow 2 -> 3 -->
+<line x1="806" y1="194" x2="886" y2="194" stroke="#1F6FB5" stroke-width="2.8"/>
+<path d="M895 194 L883 187.5 L883 200.5 Z" fill="#1F6FB5"/>
+<text x="849" y="181" font-size="13.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Verified</text>
+<text x="849" y="214" font-size="13.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Kernels</text>
+
+<!-- ============ Stage 3: Kernel -> Engine (Outer Verification Workflow) ============ -->
+<rect x="896" y="84" width="248" height="220" rx="14" fill="#F5F8FC" stroke="#8FB4DC" stroke-width="1.5"/>
+<rect x="928" y="70" width="184" height="28" rx="6" fill="#E3EEFA" stroke="#1F6FB5" stroke-width="1.5"/>
+<circle cx="947" cy="84" r="9" fill="none" stroke="#0B3D6B" stroke-width="1.6"/>
+<text x="947" y="88.5" font-size="13" font-weight="700" fill="#0B3D6B" text-anchor="middle">3</text>
+<text x="964" y="89.5" font-size="15" font-weight="700" fill="#0B3D6B">Kernel → Engine</text>
+
+<text x="1020" y="121" font-size="12.5" font-weight="700" fill="#1F6FB5" text-anchor="middle">Outer Workflow · Verification</text>
+
+<rect x="920" y="138" width="200" height="48" rx="10" fill="#FFFFFF" stroke="#B8CCE2" stroke-width="1.3"/>
+<text x="1020" y="167.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Correctness</text>
+
+<line x1="1020" y1="186" x2="1020" y2="215" stroke="#1F6FB5" stroke-width="2"/>
+<path d="M1020 223 L1014.5 213.5 L1025.5 213.5 Z" fill="#1F6FB5"/>
+
+<rect x="920" y="225" width="200" height="48" rx="10" fill="#FFFFFF" stroke="#B8CCE2" stroke-width="1.3"/>
+<text x="1020" y="254.5" font-size="15.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">Robustness</text>
+
+<!-- ============ Bottom Anchor: Minimal Human Decisions ============ -->
+<path d="M 456 336 L 140 336 L 140 311" fill="none" stroke="#D9822B" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M140 304 L134.5 313.5 L145.5 313.5 Z" fill="#D9822B"/>
+
+<path d="M 704 336 L 1020 336 L 1020 311" fill="none" stroke="#D9822B" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M1020 304 L1014.5 313.5 L1025.5 313.5 Z" fill="#D9822B"/>
+
+<rect x="456" y="320" width="248" height="32" rx="16" fill="#FEF4E5" stroke="#D9822B" stroke-width="1.4"/>
+<circle cx="481" cy="331.5" r="4" fill="#9A540E"/>
+<path d="M473.5 343 C473.5 338.5 477 336.5 481 336.5 C485 336.5 488.5 338.5 488.5 343" fill="none" stroke="#9A540E" stroke-width="2" stroke-linecap="round"/>
+<text x="592" y="341" font-size="14" font-weight="700" fill="#9A540E" text-anchor="middle">Minimal Human Decisions</text>
+</svg>

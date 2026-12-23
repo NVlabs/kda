@@ -1,0 +1,5 @@
+{
+  "disableBundledSkills": true,
+  "skillOverrides": {"plugin-authoring": "off", "design": "off", "doctor": "off"},
+  "attribution": {"commit": "", "pr": ""}
+}

@@ -1,0 +1,14 @@
+== nvcc -gencode arch=compute_103a,code=sm_103a i8_probe.cu
+ptxas i8_probe.ptx, line 196; error   : Feature '.kind::i8' not supported on .target 'sm_103a'
+ptxas fatal   : Ptx assembly aborted due to errors
+build rc=255
+== nvcc -gencode arch=compute_100f,code=sm_100f i8_probe.cu
+ptxas i8_probe.ptx, line 196; error   : Feature '.kind::i8' not supported on .target 'sm_100f'
+ptxas fatal   : Ptx assembly aborted due to errors
+build rc=255
+== nvcc -gencode arch=compute_100a,code=sm_100a i8_probe.cu
+build rc=0
+== run sm_100a build on this GPU
+# i8_probe | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+launch: cudaErrorNoKernelImageForDevice; sync: cudaSuccess
+run rc=0

@@ -1,0 +1,17 @@
+# Recorded GB300 output of ldg_sweep.cu, without
+# job-runner status lines and compiler warnings.
+mma.sync bf16 warps/SM=4: 0.142 ms, 573.1 TFLOPS, 910.7 FMA/clk/SM @2.07GHz
+mma.sync bf16 warps/SM=8: 0.273 ms, 597.8 TFLOPS, 949.9 FMA/clk/SM @2.07GHz
+mma.sync bf16 warps/SM=16: 0.542 ms, 601.9 TFLOPS, 956.5 FMA/clk/SM @2.07GHz
+read bw blocks/SM=1 threads=256: 1400.7 GB/s
+read bw blocks/SM=1 threads=512: 2713.0 GB/s
+read bw blocks/SM=1 threads=1024: 4883.5 GB/s
+read bw blocks/SM=2 threads=256: 2686.5 GB/s
+read bw blocks/SM=2 threads=512: 4874.8 GB/s
+read bw blocks/SM=2 threads=1024: 6794.6 GB/s
+read bw blocks/SM=4 threads=256: 4865.2 GB/s
+read bw blocks/SM=4 threads=512: 6759.8 GB/s
+read bw blocks/SM=4 threads=1024: 6759.0 GB/s
+read bw blocks/SM=8 threads=256: 6776.8 GB/s
+read bw blocks/SM=8 threads=512: 6832.5 GB/s
+read bw blocks/SM=8 threads=1024: 6777.0 GB/s

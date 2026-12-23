@@ -1,0 +1,9 @@
+format = "0"
+type = "flow"
+id = "goal_offline"
+name = "Goal, offline"
+description = "The task set once as an offline session's /goal."
+
+[entries.goal_offline]
+function = "__init__:goal_offline"
+name = "Goal, offline"

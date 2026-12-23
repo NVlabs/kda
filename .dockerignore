@@ -1,0 +1,12 @@
+.env
+.envs/
+.humanize/
+.git/
+.venv/
+.hmz/
+datasets/
+experiments/
+engine/
+dist/
+**/__pycache__/
+matrix-*/

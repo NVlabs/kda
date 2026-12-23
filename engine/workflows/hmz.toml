@@ -1,0 +1,5 @@
+format = "0"
+type = "flowverse"
+name = "Engine design agents"
+description = "Engine to kernel, task review, kernel to engine and the daily meeting."
+flows = "."

@@ -1,0 +1,103 @@
+# Recorded GB300 output of clock_check.cu: each block is one run, plain or under ./lock.sh boost|base.
+== clock_check plain
+# clock_check | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+start clock 2070 MHz
+(a) graph replay: 100 replays x 20 spin nodes (200k cycles each): clock MHz median 2070.1 min 2068.7 max 2070.7
+(a) after 1 s host idle, first replay: clock MHz median 2070.1 min 2069.4 max 2070.1 (first node 2069.4)
+(a) after 1 s host idle, one eager launch: clock 2069.4 MHz
+(c) spin 0 cycles: in-kernel 0.19 us | back-to-back x200 per launch: eager 1.93 [1.87-2.12] us, graph 1.20 [1.20-1.21] us | single launch between events: eager 5.89 [4.35-8.61] us, 1-node graph 5.66 [4.99-6.98] us
+(c) spin 20000 cycles: in-kernel 9.70 us | back-to-back x200 per launch: eager 11.06 [11.06-11.08] us, graph 10.85 [10.85-10.86] us | single launch between events: eager 14.88 [14.02-24.51] us, 1-node graph 15.81 [14.59-16.61] us
+(b) tcgen05 M128 N256 K16 BF16 on 152 SMs for 2000 ms: 2253.0 TFLOPS (event-timed)
+(b) clock vs time, 100 ms windows (MHz over CTAs: median / min / max):
+  t=   0- 100 ms: 1877.3 / 1868.1 / 1893.7  (152 CTAs)
+  t= 100- 200 ms: 1837.8 / 1815.8 / 1843.5  (152 CTAs)
+  t= 200- 300 ms: 1837.7 / 1815.8 / 1843.6  (152 CTAs)
+  t= 300- 400 ms: 1837.5 / 1815.9 / 1843.6  (152 CTAs)
+  t= 400- 500 ms: 1837.6 / 1816.0 / 1843.5  (152 CTAs)
+  t= 500- 600 ms: 1837.6 / 1815.9 / 1843.5  (152 CTAs)
+  t= 600- 700 ms: 1770.8 / 1765.8 / 1772.5  (152 CTAs)
+  t= 700- 800 ms: 1786.7 / 1784.4 / 1790.2  (152 CTAs)
+  t= 800- 900 ms: 1789.7 / 1787.8 / 1793.8  (152 CTAs)
+  t= 900-1000 ms: 1799.4 / 1794.4 / 1805.5  (152 CTAs)
+  t=1000-1100 ms: 1799.3 / 1794.3 / 1807.1  (152 CTAs)
+  t=1100-1200 ms: 1799.3 / 1794.3 / 1807.0  (152 CTAs)
+  t=1200-1300 ms: 1799.3 / 1794.4 / 1807.0  (152 CTAs)
+  t=1300-1400 ms: 1799.3 / 1794.5 / 1807.1  (152 CTAs)
+  t=1400-1500 ms: 1799.3 / 1794.4 / 1806.1  (152 CTAs)
+  t=1500-1600 ms: 1799.4 / 1794.4 / 1803.7  (152 CTAs)
+  t=1600-1700 ms: 1799.3 / 1794.5 / 1806.1  (152 CTAs)
+  t=1700-1800 ms: 1799.3 / 1794.5 / 1803.9  (152 CTAs)
+  t=1800-1900 ms: 1799.3 / 1794.4 / 1807.1  (152 CTAs)
+  t=1900-2000 ms: 1799.4 / 1794.5 / 1807.1  (152 CTAs)
+(b) cycles per MMA per SM over the run: median 128.0 min 128.0 max 128.0
+end clock 1941 MHz
+err=no error
+rc=0
+== clock_check boost
+# clock_check | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+start clock 2070 MHz
+(a) graph replay: 100 replays x 20 spin nodes (200k cycles each): clock MHz median 2069.6 min 2068.5 max 2070.7
+(a) after 1 s host idle, first replay: clock MHz median 2069.9 min 2068.6 max 2070.3 (first node 2069.5)
+(a) after 1 s host idle, one eager launch: clock 2070.1 MHz
+(c) spin 0 cycles: in-kernel 0.19 us | back-to-back x200 per launch: eager 83.81 [81.84-85.14] us, graph 109.53 [106.70-111.95] us | single launch between events: eager 97.73 [76.74-155.81] us, 1-node graph 130.82 [105.15-203.46] us
+(c) spin 20000 cycles: in-kernel 9.70 us | back-to-back x200 per launch: eager 83.13 [82.24-86.25] us, graph 108.09 [101.68-113.94] us | single launch between events: eager 98.27 [76.83-137.44] us, 1-node graph 130.34 [102.27-185.34] us
+(b) tcgen05 M128 N256 K16 BF16 on 152 SMs for 2000 ms: 2243.4 TFLOPS (event-timed)
+(b) clock vs time, 100 ms windows (MHz over CTAs: median / min / max):
+  t=   0- 100 ms: 1875.7 / 1866.2 / 1883.1  (152 CTAs)
+  t= 100- 200 ms: 1815.4 / 1810.4 / 1820.6  (152 CTAs)
+  t= 200- 300 ms: 1837.5 / 1808.5 / 1843.4  (152 CTAs)
+  t= 300- 400 ms: 1837.5 / 1805.4 / 1843.5  (152 CTAs)
+  t= 400- 500 ms: 1837.5 / 1805.4 / 1843.5  (152 CTAs)
+  t= 500- 600 ms: 1828.5 / 1804.3 / 1834.2  (152 CTAs)
+  t= 600- 700 ms: 1767.7 / 1763.7 / 1770.3  (152 CTAs)
+  t= 700- 800 ms: 1777.3 / 1775.0 / 1778.9  (152 CTAs)
+  t= 800- 900 ms: 1781.3 / 1778.0 / 1787.7  (152 CTAs)
+  t= 900-1000 ms: 1786.5 / 1784.1 / 1792.0  (152 CTAs)
+  t=1000-1100 ms: 1798.1 / 1793.2 / 1800.8  (152 CTAs)
+  t=1100-1200 ms: 1799.2 / 1794.4 / 1807.0  (152 CTAs)
+  t=1200-1300 ms: 1799.2 / 1794.4 / 1804.9  (152 CTAs)
+  t=1300-1400 ms: 1790.5 / 1788.6 / 1794.2  (152 CTAs)
+  t=1400-1500 ms: 1786.7 / 1784.5 / 1792.0  (152 CTAs)
+  t=1500-1600 ms: 1786.5 / 1784.4 / 1792.0  (152 CTAs)
+  t=1600-1700 ms: 1786.6 / 1784.4 / 1792.0  (152 CTAs)
+  t=1700-1800 ms: 1791.7 / 1789.4 / 1794.9  (152 CTAs)
+  t=1800-1900 ms: 1799.2 / 1794.2 / 1802.0  (152 CTAs)
+  t=1900-2000 ms: 1799.2 / 1794.3 / 1807.0  (152 CTAs)
+(b) cycles per MMA per SM over the run: median 128.0 min 128.0 max 128.0
+end clock 1940 MHz
+err=no error
+rc=0
+== clock_check base
+# clock_check | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+start clock 1259 MHz
+(a) graph replay: 100 replays x 20 spin nodes (200k cycles each): clock MHz median 1259.1 min 1258.1 max 1259.9
+(a) after 1 s host idle, first replay: clock MHz median 1259.1 min 1258.5 max 1259.5 (first node 1258.9)
+(a) after 1 s host idle, one eager launch: clock 1259.3 MHz
+(c) spin 0 cycles: in-kernel 0.26 us | back-to-back x200 per launch: eager 54.66 [52.80-55.33] us, graph 51.60 [51.17-51.77] us | single launch between events: eager 53.82 [49.73-105.34] us, 1-node graph 61.66 [57.63-91.81] us
+(c) spin 20000 cycles: in-kernel 15.94 us | back-to-back x200 per launch: eager 52.21 [51.18-56.10] us, graph 52.25 [51.28-52.92] us | single launch between events: eager 64.42 [60.83-77.54] us, 1-node graph 73.76 [66.40-86.24] us
+(b) tcgen05 M128 N256 K16 BF16 on 152 SMs for 2000 ms: 1566.5 TFLOPS (event-timed)
+(b) clock vs time, 100 ms windows (MHz over CTAs: median / min / max):
+  t=   0- 100 ms: 1258.5 / 1253.7 / 1259.9  (152 CTAs)
+  t= 100- 200 ms: 1258.4 / 1254.0 / 1260.0  (152 CTAs)
+  t= 200- 300 ms: 1259.5 / 1254.4 / 1260.0  (152 CTAs)
+  t= 300- 400 ms: 1259.5 / 1254.2 / 1260.0  (152 CTAs)
+  t= 400- 500 ms: 1259.4 / 1254.2 / 1260.0  (152 CTAs)
+  t= 500- 600 ms: 1259.5 / 1252.8 / 1260.0  (152 CTAs)
+  t= 600- 700 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t= 700- 800 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t= 800- 900 ms: 1259.4 / 1253.1 / 1260.0  (152 CTAs)
+  t= 900-1000 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t=1000-1100 ms: 1259.5 / 1252.9 / 1260.0  (152 CTAs)
+  t=1100-1200 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t=1200-1300 ms: 1259.3 / 1253.1 / 1260.0  (152 CTAs)
+  t=1300-1400 ms: 1259.3 / 1253.1 / 1260.0  (152 CTAs)
+  t=1400-1500 ms: 1259.3 / 1253.0 / 1260.0  (152 CTAs)
+  t=1500-1600 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t=1600-1700 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t=1700-1800 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+  t=1800-1900 ms: 1259.4 / 1252.9 / 1260.0  (152 CTAs)
+  t=1900-2000 ms: 1259.4 / 1253.0 / 1260.0  (152 CTAs)
+(b) cycles per MMA per SM over the run: median 128.0 min 128.0 max 128.0
+end clock 1252 MHz
+err=no error
+rc=0

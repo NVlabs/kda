@@ -1,0 +1,19 @@
+# Recorded GB300 output of cluster_occupancy.cu, without
+# job-runner status lines and compiler warnings.
+NVIDIA GB300 SMs=152 smemOptin=232448 L2=135528448
+S= 1 maxActiveClusters=152 (CTAs 152) 
+S= 2 maxActiveClusters= 76 (CTAs 152) 
+S= 3 maxActiveClusters= 46 (CTAs 138) 
+S= 4 maxActiveClusters= 36 (CTAs 144) 
+S= 5 maxActiveClusters= 28 (CTAs 140) 
+S= 6 maxActiveClusters= 23 (CTAs 138) 
+S= 7 maxActiveClusters= 15 (CTAs 105) 
+S= 8 maxActiveClusters= 15 (CTAs 120) 
+S= 9 maxActiveClusters= 15 (CTAs 135) 
+S=10 maxActiveClusters= 13 (CTAs 130) 
+S=11 maxActiveClusters=  8 (CTAs  88) 
+S=12 maxActiveClusters=  8 (CTAs  96) 
+S=13 maxActiveClusters=  7 (CTAs  91) 
+S=14 maxActiveClusters=  7 (CTAs  98) 
+S=15 maxActiveClusters=  7 (CTAs 105) 
+S=16 maxActiveClusters=  7 (CTAs 112) 

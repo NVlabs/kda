@@ -1,0 +1,9 @@
+format = "0"
+type = "flow"
+id = "ralph_loop_offline"
+name = "Ralph loop, offline"
+description = "The task again and again, a fresh offline session every round, until the budget is spent or three rounds in a row answer nothing."
+
+[entries.ralph_loop_offline]
+function = "__init__:ralph_loop_offline"
+name = "Ralph loop, offline"

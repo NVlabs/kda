@@ -1,0 +1,149 @@
+# Recorded GB300 output of layout_probe.cu all, then layout_probe.cu tmem16 (its own process).
+# layout_probe | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2068 MHz
+## mma: tcgen05.mma kind::f16, M = 128, A and B in shared memory, K = 64 (4 MMAs) checked, N = 64/128/256
+C layout=K-major/none N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=128 SBO=1024 cycles_per_mma=48.00
+C layout=K-major/none N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=128 SBO=1024 cycles_per_mma=64.00
+C layout=K-major/none N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=128 SBO=1024 cycles_per_mma=128.00
+C layout=K-major/32B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=16 SBO=256 cycles_per_mma=48.00
+C layout=K-major/32B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=16 SBO=256 cycles_per_mma=64.00
+C layout=K-major/32B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=16 SBO=256 cycles_per_mma=128.00
+C layout=K-major/64B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=16 SBO=512 cycles_per_mma=48.00
+C layout=K-major/64B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=16 SBO=512 cycles_per_mma=64.00
+C layout=K-major/64B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=16 SBO=512 cycles_per_mma=128.00
+C layout=K-major/128B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=16 SBO=1024 cycles_per_mma=48.00
+C layout=K-major/128B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=16 SBO=1024 cycles_per_mma=64.00
+C layout=K-major/128B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=16 SBO=1024 cycles_per_mma=128.00
+C layout=MN-major/none N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=128 SBO=1024 cycles_per_mma=48.00
+C layout=MN-major/none N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=128 SBO=1024 cycles_per_mma=64.00
+C layout=MN-major/none N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=128 SBO=1024 cycles_per_mma=128.00
+C layout=MN-major/32B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=2048 SBO=256 cycles_per_mma=48.00
+C layout=MN-major/32B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=2048 SBO=256 cycles_per_mma=64.00
+C layout=MN-major/32B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=2048 SBO=256 cycles_per_mma=128.00
+C layout=MN-major/64B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=4096 SBO=512 cycles_per_mma=48.00
+C layout=MN-major/64B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=4096 SBO=512 cycles_per_mma=64.00
+C layout=MN-major/64B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=4096 SBO=512 cycles_per_mma=128.00
+C layout=MN-major/128B N=64 check=PASS (A alone, B alone, both; K-step control caught 7988) LBO=8192 SBO=1024 cycles_per_mma=48.00
+C layout=MN-major/128B N=128 check=PASS (A alone, B alone, both; K-step control caught 15951) LBO=8192 SBO=1024 cycles_per_mma=64.00
+C layout=MN-major/128B N=256 check=PASS (A alone, B alone, both; K-step control caught 31939) LBO=8192 SBO=1024 cycles_per_mma=128.00
+## tmem: accumulator placement, D[m][n] = 512 m + n; per CTA, runs of lanes with their rows and columns
+T M=64 N=256 cta_group::1, accumulator at lane 0
+T   cta 0 lanes   0- 15: rows   0- 15, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes  32- 47: rows  16- 31, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes  64- 79: rows  32- 47, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes  96-111: rows  48- 63, 256 columns each, column c holds n = c + 0
+T   elements found once 16384 of 16384, more than once 0, undecodable words 0: check=PASS
+T M=128 N=256 cta_group::1, accumulator at lane 0
+T   cta 0 lanes   0-127: rows   0-127, 256 columns each, column c holds n = c + 0
+T   elements found once 32768 of 32768, more than once 0, undecodable words 0: check=PASS
+T M=128 N=64 cta_group::2, accumulator at lane 0
+T   cta 0 lanes   0- 63: rows   0- 63,  32 columns each, column c holds n = c + 0
+T   cta 0 lanes  64-127: rows   0- 63,  32 columns each, column c holds n = c + 32
+T   cta 1 lanes   0- 63: rows  64-127,  32 columns each, column c holds n = c + 0
+T   cta 1 lanes  64-127: rows  64-127,  32 columns each, column c holds n = c + 32
+T   elements found once 8192 of 8192, more than once 0, undecodable words 0: check=PASS
+T M=128 N=128 cta_group::2, accumulator at lane 0
+T   cta 0 lanes   0- 63: rows   0- 63,  64 columns each, column c holds n = c + 0
+T   cta 0 lanes  64-127: rows   0- 63,  64 columns each, column c holds n = c + 64
+T   cta 1 lanes   0- 63: rows  64-127,  64 columns each, column c holds n = c + 0
+T   cta 1 lanes  64-127: rows  64-127,  64 columns each, column c holds n = c + 64
+T   elements found once 16384 of 16384, more than once 0, undecodable words 0: check=PASS
+T M=128 N=256 cta_group::2, accumulator at lane 0
+T   cta 0 lanes   0- 63: rows   0- 63, 128 columns each, column c holds n = c + 0
+T   cta 0 lanes  64-127: rows   0- 63, 128 columns each, column c holds n = c + 128
+T   cta 1 lanes   0- 63: rows  64-127, 128 columns each, column c holds n = c + 0
+T   cta 1 lanes  64-127: rows  64-127, 128 columns each, column c holds n = c + 128
+T   elements found once 32768 of 32768, more than once 0, undecodable words 0: check=PASS
+T M=256 N=256 cta_group::2, accumulator at lane 0
+T   cta 0 lanes   0-127: rows   0-127, 256 columns each, column c holds n = c + 0
+T   cta 1 lanes   0-127: rows 128-255, 256 columns each, column c holds n = c + 0
+T   elements found once 65536 of 65536, more than once 0, undecodable words 0: check=PASS
+## ld: tcgen05.ld shapes on M = 128, N = 256 (D[m][n] = 512 m + n), warp 0 at lane 0, column 0
+L map 32x32b.x64                   lane offset  0: row t, column i, 0 of 8192 registers wrong: check=PASS
+L map 16x64b.x64                   lane offset  0: row t/4 + 8 (t%2), column 2i + (t/2)%2, 0 of 8192 registers wrong: check=PASS
+L map 16x128b.x32                  lane offset  0: row t/4 + 8 (i%2), column t%4 + 4 (i/2), 0 of 8192 registers wrong: check=PASS
+L map 16x256b.x16                  lane offset  0: row t/4 + 8 ((i/2)%2), column 2 (t%4) + i%2 + 8 (i/4), 0 of 8192 registers wrong: check=PASS
+L map 16x32bx2.x64 (split-off 64)  lane offset  0: row t%16, column i + 64 (t/16), 0 of 8192 registers wrong: check=PASS
+L map 16x64b.x64                   lane offset 16: row t/4 + 8 (t%2), column 2i + (t/2)%2, 0 of 8192 registers wrong: check=PASS
+L map 16x128b.x32                  lane offset 16: row t/4 + 8 (i%2), column t%4 + 4 (i/2), 0 of 8192 registers wrong: check=PASS
+L map 16x256b.x16                  lane offset 16: row t/4 + 8 ((i/2)%2), column 2 (t%4) + i%2 + 8 (i/4), 0 of 8192 registers wrong: check=PASS
+L map 16x32bx2.x64 (split-off 64)  lane offset 16: row t%16, column i + 64 (t/16), 0 of 8192 registers wrong: check=PASS
+L 32x32b.x64: thread t register i -> (row, column), threads 0-7 and 31, registers 0-7
+L   t0  (0,0) (0,1) (0,2) (0,3) (0,4) (0,5) (0,6) (0,7)
+L   t1  (1,0) (1,1) (1,2) (1,3) (1,4) (1,5) (1,6) (1,7)
+L   t2  (2,0) (2,1) (2,2) (2,3) (2,4) (2,5) (2,6) (2,7)
+L   t3  (3,0) (3,1) (3,2) (3,3) (3,4) (3,5) (3,6) (3,7)
+L   t4  (4,0) (4,1) (4,2) (4,3) (4,4) (4,5) (4,6) (4,7)
+L   t5  (5,0) (5,1) (5,2) (5,3) (5,4) (5,5) (5,6) (5,7)
+L   t6  (6,0) (6,1) (6,2) (6,3) (6,4) (6,5) (6,6) (6,7)
+L   t7  (7,0) (7,1) (7,2) (7,3) (7,4) (7,5) (7,6) (7,7)
+L   t31 (31,0) (31,1) (31,2) (31,3) (31,4) (31,5) (31,6) (31,7)
+L   warp 0 covers rows 0-31, columns 0-63, 2048 words
+L 16x64b.x64: thread t register i -> (row, column), threads 0-7 and 31, registers 0-7
+L   t0  (0,0) (0,2) (0,4) (0,6) (0,8) (0,10) (0,12) (0,14)
+L   t1  (8,0) (8,2) (8,4) (8,6) (8,8) (8,10) (8,12) (8,14)
+L   t2  (0,1) (0,3) (0,5) (0,7) (0,9) (0,11) (0,13) (0,15)
+L   t3  (8,1) (8,3) (8,5) (8,7) (8,9) (8,11) (8,13) (8,15)
+L   t4  (1,0) (1,2) (1,4) (1,6) (1,8) (1,10) (1,12) (1,14)
+L   t5  (9,0) (9,2) (9,4) (9,6) (9,8) (9,10) (9,12) (9,14)
+L   t6  (1,1) (1,3) (1,5) (1,7) (1,9) (1,11) (1,13) (1,15)
+L   t7  (9,1) (9,3) (9,5) (9,7) (9,9) (9,11) (9,13) (9,15)
+L   t31 (15,1) (15,3) (15,5) (15,7) (15,9) (15,11) (15,13) (15,15)
+L   warp 0 covers rows 0-15, columns 0-127, 2048 words
+L 16x128b.x32: thread t register i -> (row, column), threads 0-7 and 31, registers 0-7
+L   t0  (0,0) (8,0) (0,4) (8,4) (0,8) (8,8) (0,12) (8,12)
+L   t1  (0,1) (8,1) (0,5) (8,5) (0,9) (8,9) (0,13) (8,13)
+L   t2  (0,2) (8,2) (0,6) (8,6) (0,10) (8,10) (0,14) (8,14)
+L   t3  (0,3) (8,3) (0,7) (8,7) (0,11) (8,11) (0,15) (8,15)
+L   t4  (1,0) (9,0) (1,4) (9,4) (1,8) (9,8) (1,12) (9,12)
+L   t5  (1,1) (9,1) (1,5) (9,5) (1,9) (9,9) (1,13) (9,13)
+L   t6  (1,2) (9,2) (1,6) (9,6) (1,10) (9,10) (1,14) (9,14)
+L   t7  (1,3) (9,3) (1,7) (9,7) (1,11) (9,11) (1,15) (9,15)
+L   t31 (7,3) (15,3) (7,7) (15,7) (7,11) (15,11) (7,15) (15,15)
+L   warp 0 covers rows 0-15, columns 0-127, 2048 words
+L 16x256b.x16: thread t register i -> (row, column), threads 0-7 and 31, registers 0-7
+L   t0  (0,0) (0,1) (8,0) (8,1) (0,8) (0,9) (8,8) (8,9)
+L   t1  (0,2) (0,3) (8,2) (8,3) (0,10) (0,11) (8,10) (8,11)
+L   t2  (0,4) (0,5) (8,4) (8,5) (0,12) (0,13) (8,12) (8,13)
+L   t3  (0,6) (0,7) (8,6) (8,7) (0,14) (0,15) (8,14) (8,15)
+L   t4  (1,0) (1,1) (9,0) (9,1) (1,8) (1,9) (9,8) (9,9)
+L   t5  (1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)
+L   t6  (1,4) (1,5) (9,4) (9,5) (1,12) (1,13) (9,12) (9,13)
+L   t7  (1,6) (1,7) (9,6) (9,7) (1,14) (1,15) (9,14) (9,15)
+L   t31 (7,6) (7,7) (15,6) (15,7) (7,14) (7,15) (15,14) (15,15)
+L   warp 0 covers rows 0-15, columns 0-127, 2048 words
+L 16x32bx2.x64 (split-off 64): thread t register i -> (row, column), threads 0-7 and 31, registers 0-7
+L   t0  (0,0) (0,1) (0,2) (0,3) (0,4) (0,5) (0,6) (0,7)
+L   t1  (1,0) (1,1) (1,2) (1,3) (1,4) (1,5) (1,6) (1,7)
+L   t2  (2,0) (2,1) (2,2) (2,3) (2,4) (2,5) (2,6) (2,7)
+L   t3  (3,0) (3,1) (3,2) (3,3) (3,4) (3,5) (3,6) (3,7)
+L   t4  (4,0) (4,1) (4,2) (4,3) (4,4) (4,5) (4,6) (4,7)
+L   t5  (5,0) (5,1) (5,2) (5,3) (5,4) (5,5) (5,6) (5,7)
+L   t6  (6,0) (6,1) (6,2) (6,3) (6,4) (6,5) (6,6) (6,7)
+L   t7  (7,0) (7,1) (7,2) (7,3) (7,4) (7,5) (7,6) (7,7)
+L   t31 (15,64) (15,65) (15,66) (15,67) (15,68) (15,69) (15,70) (15,71)
+L   warp 0 covers rows 0-15, columns 0-127, 2048 words
+L time 32x32b.x64                   4 warps x 32 lanes x 256 columns: 416 cycles [385-428], 315 B per clock
+L time 16x64b.x64                   4 warps x 32 lanes x 256 columns: 646 cycles [640-724], 203 B per clock
+L time 16x128b.x32                  4 warps x 32 lanes x 256 columns: 700 cycles [688-703], 187 B per clock
+L time 16x256b.x16                  4 warps x 32 lanes x 256 columns: 980 cycles [866-980], 134 B per clock
+L time 16x32bx2.x64 (split-off 64)  4 warps x 32 lanes x 256 columns: 745 cycles [744-755], 176 B per clock
+## epi: staging a 128 x 256 16-bit tile from tcgen05.ld 32x32b registers (thread = row) into shared memory
+E pattern=row-major, 512-B rows          placement check=PASS, TMA store check=PASS, 4 warps x 32 x 32 16-B stores: issued in 2741 cycles [2684-2741] (85.7 per store per warp), 4330 [4330-4339] with a read that waits for them (135.3)
+E pattern=row-major, 528-B rows          placement check=PASS, 4 warps x 32 x 32 16-B stores: issued in 434 cycles [428-434] (13.6 per store per warp), 640 [640-647] with a read that waits for them (20.0)
+E pattern=128B-swizzled 64-column blocks placement check=PASS, TMA store check=PASS, 4 warps x 32 x 32 16-B stores: issued in 434 cycles [430-434] (13.6 per store per warp), 640 [640-647] with a read that waits for them (20.0)
+clock 2068 MHz
+err=no error
+all checks passed
+# layout_probe | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2068 MHz
+## tmem: accumulator placement, D[m][n] = 512 m + n; per CTA, runs of lanes with their rows and columns
+T M=64 N=256 cta_group::1, accumulator at lane 16
+T   cta 0 lanes  16- 31: rows   0- 15, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes  48- 63: rows  16- 31, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes  80- 95: rows  32- 47, 256 columns each, column c holds n = c + 0
+T   cta 0 lanes 112-127: rows  48- 63, 256 columns each, column c holds n = c + 0
+T   elements found once 16384 of 16384, more than once 0, undecodable words 0: check=PASS
+clock 2068 MHz
+err=no error
+all checks passed

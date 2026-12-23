@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+"""`gpu-run` of a smoke-test cell (`cellctl.sh smoke`): supports the waiting
+(default) and `-d` CLI contracts without touching a GPU.
+
+Validates that the target kernel file compiles as Python, writes a synthetic
+passing benchmark JSONL into `.runs/jobs/<job_id>/out/bench_results/`,
+appends a row to `benchmark.csv`
+when invoked in a staged workspace, and serves `status`, `ps`, `logs`, `wait`,
+and `cancel` against `.runs/.smoke_jobs/`.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import py_compile
+import secrets
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+SUBCOMMANDS = frozenset({"status", "ps", "logs", "wait", "cancel"})
+STATE_DIR = Path(".runs/.smoke_jobs")
+
+
+def _format_summary(job: dict) -> str:
+    jid = job["job_id"]
+    lines = [
+        f"job_id: {jid}",
+        f"state: {job['state']} (backend=smoke, exit_code={job['exit_code']})",
+        f"log: {job['log_path']}",
+        f"out: {job['out_dir']}",
+    ]
+    if job.get("artifacts"):
+        lines.append(f"artifacts: {', '.join(job['artifacts'])}")
+    return "\n".join(lines) + "\n"
+
+
+def _load_jobs() -> list[dict]:
+    if not STATE_DIR.is_dir():
+        return []
+    jobs = [
+        json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted(STATE_DIR.glob("*.json"))
+    ]
+    jobs.sort(key=lambda j: j.get("submitted_at", 0.0))
+    return jobs
+
+
+def _handle_subcommand(sub: str, rest: list[str]) -> int:
+    as_json = "--json" in rest
+    pos = [
+        tok
+        for i, tok in enumerate(rest)
+        if not tok.startswith("-")
+        and (i == 0 or rest[i - 1] not in ("--tail", "--timeout"))
+    ]
+    jobs = _load_jobs()
+    by_id = {j["job_id"]: j for j in jobs}
+
+    if sub == "ps":
+        if as_json:
+            sys.stdout.write(json.dumps(jobs) + "\n")
+        elif not jobs:
+            sys.stdout.write("no jobs\n")
+        else:
+            for j in jobs:
+                sys.stdout.write(
+                    f"{j['job_id']}  {j['state']}  cmd={' '.join(j['argv'])}\n"
+                )
+        return 0
+
+    target = pos[0] if pos else (jobs[-1]["job_id"] if jobs else "")
+    if not target or target not in by_id:
+        sys.stderr.write(f"gpu-run: unknown job: {target or 'latest'}\n")
+        return 1
+    job = by_id[target]
+
+    if sub == "logs":
+        log_path = Path(job["log_path"])
+        if log_path.is_file():
+            sys.stdout.write(log_path.read_text(encoding="utf-8"))
+        return 0
+
+    if sub == "cancel":
+        if as_json:
+            sys.stdout.write(json.dumps(job) + "\n")
+        else:
+            sys.stdout.write(_format_summary(job))
+        return 0
+
+    if sub == "wait" and not as_json:
+        log_path = Path(job["log_path"])
+        if log_path.is_file():
+            sys.stdout.write(log_path.read_text(encoding="utf-8"))
+        _say_end(job)
+    elif as_json:
+        sys.stdout.write(json.dumps(job) + "\n")
+    else:
+        sys.stdout.write(_format_summary(job))
+    return int(job["exit_code"]) if sub == "wait" else 0
+
+
+def _say_end(job: dict) -> None:
+    """The last line of a waiting gpu-run, as the real client says it."""
+    sys.stderr.write(f"[gpu-run] {job['job_id']} completed: exited 0 after 0s\n")
+
+
+def _append_smoke_csv(
+    task: str, mode: str, kernel: Path, jsonl_rel: str, job_id: str
+) -> None:
+    if (
+        not Path("dataset/task/task.toml").is_file()
+        and not Path("scripts/bench_record.py").is_file()
+    ):
+        return
+    sha = (
+        subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=False,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        or "unknown"
+    )
+    csv_path = Path("benchmark.csv")
+    fields = [
+        "ts_utc",
+        "git_sha",
+        "git_dirty",
+        "kernel",
+        "mode",
+        "kernel_file",
+        "workloads_total",
+        "workloads_passed",
+        "mean_speedup",
+        "geomean_speedup",
+        "min_speedup",
+        "max_speedup",
+        "kernel_sha",
+        "gpu",
+        "harness_sha",
+        "jsonl",
+        "job_id",
+    ]
+    write_header = not csv_path.exists() or csv_path.stat().st_size == 0
+    ksha = hashlib.sha256(kernel.read_bytes()).hexdigest()[:16]
+    with csv_path.open("a", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        if write_header:
+            writer.writeheader()
+        writer.writerow(
+            {
+                "ts_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "git_sha": sha,
+                "git_dirty": "False",
+                "kernel": task,
+                "mode": mode,
+                "kernel_file": kernel.as_posix(),
+                "workloads_total": 1,
+                "workloads_passed": 1,
+                "mean_speedup": "1.0000",
+                "geomean_speedup": "1.0000",
+                "min_speedup": "1.0000",
+                "max_speedup": "1.0000",
+                "kernel_sha": ksha,
+                "gpu": "smoke",
+                "harness_sha": "smoke",
+                "jsonl": jsonl_rel,
+                "job_id": job_id,
+            }
+        )
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    if argv and argv[0] in SUBCOMMANDS:
+        return _handle_subcommand(argv[0], argv[1:])
+    if argv and argv[0] == "submit":
+        argv = argv[1:]
+
+    wait_mode = True
+    as_json = False
+    while argv and argv[0] != "--":
+        tok = argv[0]
+        if tok in ("-d", "--detach", "--wait"):
+            wait_mode = tok == "--wait"
+            argv = argv[1:]
+        elif tok == "--json":
+            as_json = True
+            argv = argv[1:]
+        elif tok.startswith(("--gpus=", "--timeout=", "--lock-clock=")):
+            argv = argv[1:]
+        elif tok in ("--gpus", "--timeout", "--lock-clock"):
+            argv = argv[2:]
+        else:
+            break
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    if argv and argv[0] == "env":
+        argv = argv[1:]
+        while argv and "=" in argv[0]:
+            argv = argv[1:]
+
+    sys.stderr.write("[gpu-run] smoke test: no GPU; nothing runs on one\n")
+    if len(argv) < 3 or argv[:2] != ["bash", "scripts/bench_kernel.sh"]:
+        sys.stderr.write(f"[gpu-run] smoke test: not run: {' '.join(argv)}\n")
+        return 1
+
+    rest = argv[2:]
+    fast_flags = {"--fast", "--submit-check"}
+    fast = any(tok in fast_flags for tok in rest)
+    pos = [tok for tok in rest if tok not in fast_flags]
+    if len(pos) != 1:
+        return 1
+    kernel = Path(pos[0])
+    task = tomllib.loads(Path("dataset/task/task.toml").read_text(encoding="utf-8"))[
+        "name"
+    ]
+
+    mode = "fast" if fast else "full"
+    try:
+        py_compile.compile(str(kernel), doraise=True)
+    except (OSError, py_compile.PyCompileError) as error:
+        sys.stderr.write(f"{error}\n")
+        return 1
+
+    job_id = f"j-{secrets.token_hex(4)}"
+    job_dir = Path(".runs/jobs") / job_id
+    out_dir = job_dir / "out"
+    log_path = job_dir / "output.log"
+    (out_dir / "bench_results").mkdir(parents=True, exist_ok=True)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+
+    row = {
+        "id": "smoke",
+        "passed": True,
+        "speedup": 1.0,
+        "kernel_ms": 1.0,
+        "baseline_ms": 1.0,
+        "status": "ok",
+        "note": "smoke test: not run",
+        "size_class": "large",
+    }
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    rel_jsonl = f"bench_results/{task}_{mode}_{stamp}.jsonl"
+    payload = json.dumps({"rows": [row]}) + "\n"
+    (out_dir / rel_jsonl).write_text(payload, encoding="utf-8")
+
+    summary_line = f"recorded {task} {mode}: 1/1 passed, mean=1.0000x geomean=1.0000x (smoke test)\n"
+    log_path.write_text(summary_line, encoding="utf-8")
+    _append_smoke_csv(
+        task, mode, kernel, f".runs/jobs/{job_id}/out/{rel_jsonl}", job_id
+    )
+
+    job_doc = {
+        "job_id": job_id,
+        "state": "completed",
+        "backend": "smoke",
+        "argv": argv,
+        "exit_code": 0,
+        "submitted_at": time.time(),
+        "log_path": f".runs/jobs/{job_id}/output.log",
+        "out_dir": f".runs/jobs/{job_id}/out/",
+        "artifacts": [rel_jsonl],
+    }
+    (STATE_DIR / f"{job_id}.json").write_text(
+        json.dumps(job_doc, indent=2) + "\n", encoding="utf-8"
+    )
+
+    if wait_mode:
+        if as_json:
+            sys.stdout.write(json.dumps(job_doc) + "\n")
+        else:
+            sys.stderr.write(f"[gpu-run] {job_id} submitted\n")
+            sys.stdout.write(summary_line)
+            _say_end(job_doc)
+        return 0
+
+    if as_json:
+        sys.stdout.write(json.dumps(job_doc) + "\n")
+    else:
+        sys.stdout.write(_format_summary(job_doc))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

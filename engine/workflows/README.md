@@ -1,0 +1,52 @@
+# Engine workflows
+
+Run these [Humanize](https://github.com/humanfia/humanize) workflows on a
+host with access to the deployment.
+
+| Flow | Input | Output |
+| --- | --- | --- |
+| [`engine_to_kernel`](engine_to_kernel/README.md) | Deployment and traffic | Profile, inventory and kernel tasks |
+| [`task_review`](task_review/README.md) | Packaged tasks and evidence | Review by task |
+| [`kernel_to_engine`](kernel_to_engine/README.md) | Frozen submissions and judge records | Integration verdict and report |
+| [`daily_meeting`](daily_meeting/README.md) | Project brief | Reviewed plan and worker assignments |
+
+## Setup
+
+From the KDA repository root, install the PyPI release of `hmz` and
+activate the host environment. The examples use `hmz exec` (0.4.5).
+
+```sh
+uv sync --locked
+. .venv/bin/activate
+export EDA="$PWD/engine"
+hmz --version
+```
+
+For a standalone EDA checkout, run `uv tool install --python 3.13 hmz`
+and set `EDA` to the checkout root.
+
+Sign in to the agent CLIs. Keep the environment active when you change
+to a campaign directory. Copy the [skills](../README.md#engine-skills)
+you need into the agent's skills directory and name them in the brief.
+
+You can run any flow by path. For the daily meeting in the `hmz` terminal,
+register the flow first.
+
+```sh
+hmz flowverses add "$EDA/workflows" --name eda
+hmz flowverses install @eda/daily_meeting --version current
+```
+
+The two engine workflows give engineers full access and reviewers read-only
+access without networking. Task review and the daily meeting run without
+a sandbox. Use an account with access only to the project resources.
+
+## Tests
+
+Use Python 3.13 with Humanize, pytest, pytest-asyncio, PyTorch, NumPy
+and safetensors. The tests use simulated agents and temporary Git repositories.
+
+```sh
+cd "$EDA"
+python -m pytest
+```

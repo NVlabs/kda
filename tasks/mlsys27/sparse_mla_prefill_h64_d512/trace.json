@@ -1,0 +1,65 @@
+{
+  "name": "sparse_mla_prefill_h64_d512",
+  "definition": "definition.json",
+  "workloads": [
+    "workloads.jsonl"
+  ],
+  "dataset": "sparse-mla-prefill",
+  "baseline": {
+    "module": "baseline.py"
+  },
+  "tolerance": {
+    "scale_atol_by_rms": false,
+    "atol": 0.005,
+    "rtol": 0.016,
+    "required_matched_ratio": null,
+    "comparison": "additive"
+  },
+  "group_axis": "TopK",
+  "dev": [
+    "00e4a75c-75ca-5064-9fcf-0f1e527bdec4",
+    "2fe3f827-38d5-5bf2-92c9-ced44c79ce1f",
+    "bca45030-2214-5dec-aad2-3b2c8a337667",
+    "3a2cb004-7ca1-5c7e-beab-e25716908662"
+  ],
+  "timing": {
+    "warmup": 5,
+    "iters": 20,
+    "trials": 3
+  },
+  "rebind": {
+    "Q": "sign",
+    "KV": "sign"
+  },
+  "source": {
+    "repo_id": "humanfia-lab/kda-datasets",
+    "revision": "3aa68996a1789b36173456c898d8f3ffc3d56d9a",
+    "capture_commit": "7dc2f96"
+  },
+  "members": {
+    "sparse_mla_prefill_h64_d512_k128": {
+      "tolerance": {
+        "atol": 0.005,
+        "rtol": 0.016,
+        "required_matched_ratio": null,
+        "comparison": "additive"
+      },
+      "dev": [
+        "2fe3f827-38d5-5bf2-92c9-ced44c79ce1f"
+      ]
+    },
+    "sparse_mla_prefill_h64_d512_k640": {
+      "tolerance": {
+        "atol": 0.006,
+        "rtol": 0.016,
+        "required_matched_ratio": null,
+        "comparison": "additive"
+      },
+      "dev": [
+        "00e4a75c-75ca-5064-9fcf-0f1e527bdec4",
+        "bca45030-2214-5dec-aad2-3b2c8a337667",
+        "3a2cb004-7ca1-5c7e-beab-e25716908662"
+      ]
+    }
+  }
+}

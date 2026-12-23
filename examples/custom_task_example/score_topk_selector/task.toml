@@ -1,0 +1,24 @@
+schema_version = 1
+name = "score_topk_selector"
+pack = "custom_task_example"
+definition = "score_topk_selector_k16_bf16"
+languages = ["cute", "cuda", "triton", "tilelang", "tirx"]
+gpu_count = 1
+
+[runtime]
+default = "kda"
+tilelang = "kda:tilelang"
+tirx = "kda:tirx"
+
+[eval]
+runner = "script"
+entry = "eval.py"
+prewarm = false
+timeout_s = 600
+
+[size_policy]
+axis = "num_rows"
+large_min = 256
+
+[workspace]
+baseline = "baseline.py"

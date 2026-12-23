@@ -1,0 +1,50 @@
+# Recorded GB300 output of overlap2.cu: each block is one run, plain or under ./lock.sh boost|base
+# (overlap2: base and plain only).
+== overlap2 base
+# overlap2 | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 1260 MHz
+pipe         op ffma8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | ffma8 alone 99.8 /clk/SM | together: MMA 141.84 cyc/MMA x1.107 (issue 534470, wait 35987), ffma8 97.1 /clk/SM x1.028
+pipe         op ffma2 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | ffma2 alone 68.2 /clk/SM | together: MMA 129.13 cyc/MMA x1.008 (issue 505780, wait 16531), ffma2 64.8 /clk/SM x1.052
+pipe         op imad8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | imad8 alone 62.8 /clk/SM | together: MMA 128.44 cyc/MMA x1.003 (issue 504499, wait 15276), imad8 60.0 /clk/SM x1.046
+pipe         op lop8  warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | lop8 alone 215.4 /clk/SM | together: MMA 130.13 cyc/MMA x1.016 (issue 507491, wait 18889), lop8 198.9 /clk/SM x1.083
+pipe         op hfma8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | hfma8 alone 122.3 /clk/SM | together: MMA 128.41 cyc/MMA x1.002 (issue 504266, wait 15305), hfma8 116.5 /clk/SM x1.050
+placement    op ffma8 warps  4 mask 0x00f0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 81.9 /clk/SM | together: MMA 135.59 cyc/MMA x1.058 (issue 517770, wait 27928), ffma8 79.5 /clk/SM x1.030
+placement    op ffma8 warps 12 mask 0xfff0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 113.7 /clk/SM | together: MMA 254.41 cyc/MMA x1.986 (issue 1022172, wait 14272), ffma8 113.7 /clk/SM x1.000
+placement    op ffma8 warps  6 mask 0x0ee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 74.9 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 74.9 /clk/SM x1.000
+placement    op ffma8 warps  9 mask 0xeee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 85.3 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 85.3 /clk/SM x1.000
+placement    op ffma8 warps  2 mask 0x0110 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 25.0 /clk/SM | together: MMA 141.83 cyc/MMA x1.107 (issue 534471, wait 35987), ffma8 24.3 /clk/SM x1.028
+placement    op ffma8 warps  1 mask 0x0010 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 20.5 /clk/SM | together: MMA 135.66 cyc/MMA x1.059 (issue 517847, wait 28071), ffma8 19.9 /clk/SM x1.030
+placement    op ffma8 warps  1 mask 0x0020 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 20.5 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 20.5 /clk/SM x1.000
+placement    op imad8 warps  6 mask 0x0ee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | imad8 alone 47.1 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), imad8 47.1 /clk/SM x1.000
+placement    op imad8 warps  2 mask 0x0110 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | imad8 alone 15.7 /clk/SM | together: MMA 128.43 cyc/MMA x1.002 (issue 504485, wait 15274), imad8 15.0 /clk/SM x1.046
+head         op ffma8 warps  8 mask 0x0ff0 mma N256-Asmem head 1 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 99.8 /clk/SM | together: MMA 141.89 cyc/MMA x1.108 (issue 534547, wait 36150), ffma8 97.1 /clk/SM x1.028
+mma-kind     op ffma8 warps  8 mask 0x0ff0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma8 alone 99.9 /clk/SM | together: MMA 77.15 cyc/MMA x1.711 (issue 1150988, wait 84977), ffma8 97.7 /clk/SM x1.022
+mma-kind     op ffma8 warps  6 mask 0x0ee0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma8 alone 74.9 /clk/SM | together: MMA 45.10 cyc/MMA x1.000 (issue 660749, wait 56476), ffma8 74.9 /clk/SM x1.000
+mma-kind     op ffma2 warps  8 mask 0x0ff0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma2 alone 68.2 /clk/SM | together: MMA 54.27 cyc/MMA x1.203 (issue 800181, wait 63567), ffma2 61.5 /clk/SM x1.110
+clock 1260 MHz
+err=no error
+rc=0
+== overlap2 plain
+# overlap2 | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2066 MHz
+pipe         op ffma8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | ffma8 alone 99.8 /clk/SM | together: MMA 141.84 cyc/MMA x1.107 (issue 534470, wait 35987), ffma8 97.1 /clk/SM x1.028
+pipe         op ffma2 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | ffma2 alone 68.2 /clk/SM | together: MMA 129.13 cyc/MMA x1.008 (issue 505780, wait 16531), ffma2 64.8 /clk/SM x1.052
+pipe         op imad8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | imad8 alone 62.8 /clk/SM | together: MMA 128.44 cyc/MMA x1.003 (issue 504499, wait 15276), imad8 60.0 /clk/SM x1.046
+pipe         op lop8  warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.12 cyc/MMA (issue 504866) | lop8 alone 215.4 /clk/SM | together: MMA 130.12 cyc/MMA x1.016 (issue 507489, wait 18882), lop8 198.9 /clk/SM x1.083
+pipe         op hfma8 warps  8 mask 0x0ff0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | hfma8 alone 122.3 /clk/SM | together: MMA 128.40 cyc/MMA x1.002 (issue 504293, wait 15224), hfma8 116.6 /clk/SM x1.049
+placement    op ffma8 warps  4 mask 0x00f0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 81.9 /clk/SM | together: MMA 135.59 cyc/MMA x1.058 (issue 517770, wait 27928), ffma8 79.5 /clk/SM x1.030
+placement    op ffma8 warps 12 mask 0xfff0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 113.7 /clk/SM | together: MMA 254.41 cyc/MMA x1.986 (issue 1022171, wait 14272), ffma8 113.7 /clk/SM x1.000
+placement    op ffma8 warps  6 mask 0x0ee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 74.9 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 74.9 /clk/SM x1.000
+placement    op ffma8 warps  9 mask 0xeee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 85.3 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 85.3 /clk/SM x1.000
+placement    op ffma8 warps  2 mask 0x0110 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 25.0 /clk/SM | together: MMA 141.83 cyc/MMA x1.107 (issue 534471, wait 35987), ffma8 24.3 /clk/SM x1.028
+placement    op ffma8 warps  1 mask 0x0010 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 20.5 /clk/SM | together: MMA 135.66 cyc/MMA x1.059 (issue 517847, wait 28071), ffma8 19.9 /clk/SM x1.030
+placement    op ffma8 warps  1 mask 0x0020 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 20.5 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), ffma8 20.5 /clk/SM x1.000
+placement    op imad8 warps  6 mask 0x0ee0 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | imad8 alone 47.1 /clk/SM | together: MMA 128.11 cyc/MMA x1.000 (issue 504866, wait 14272), imad8 47.1 /clk/SM x1.000
+placement    op imad8 warps  2 mask 0x0110 mma N256-Asmem head 0 | MMA alone 128.11 cyc/MMA (issue 504866) | imad8 alone 15.7 /clk/SM | together: MMA 128.43 cyc/MMA x1.002 (issue 504485, wait 15274), imad8 15.0 /clk/SM x1.046
+head         op ffma8 warps  8 mask 0x0ff0 mma N256-Asmem head 1 | MMA alone 128.11 cyc/MMA (issue 504866) | ffma8 alone 99.8 /clk/SM | together: MMA 141.89 cyc/MMA x1.108 (issue 534536, wait 36147), ffma8 97.1 /clk/SM x1.028
+mma-kind     op ffma8 warps  8 mask 0x0ff0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma8 alone 99.9 /clk/SM | together: MMA 77.15 cyc/MMA x1.711 (issue 1150988, wait 84977), ffma8 97.7 /clk/SM x1.022
+mma-kind     op ffma8 warps  6 mask 0x0ee0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma8 alone 74.9 /clk/SM | together: MMA 45.10 cyc/MMA x1.000 (issue 660749, wait 56476), ffma8 74.9 /clk/SM x1.000
+mma-kind     op ffma2 warps  8 mask 0x0ff0 mma N64-Atmem  head 0 | MMA alone 45.10 cyc/MMA (issue 660749) | ffma2 alone 68.2 /clk/SM | together: MMA 54.27 cyc/MMA x1.203 (issue 800181, wait 63567), ffma2 61.5 /clk/SM x1.110
+clock 2069 MHz
+err=no error
+rc=0

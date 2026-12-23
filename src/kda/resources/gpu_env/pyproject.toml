@@ -1,0 +1,57 @@
+[project]
+name = "kda-kernel-workspace"
+version = "0.1.0"
+description = "Standalone benchmark workspace for kernel development (Triton / CuTe-DSL / CUDA 13)"
+requires-python = ">=3.12,<3.13"
+
+# All kernels are compiled and run against the image's CUDA 13.2 toolkit. The
+# whole stack is therefore pinned to the CUDA 13 (cu13 / cu130) ABI so that
+# torch's bundled runtime matches nvcc 13.2.
+#
+#   * bench_common          -> torch, flashinfer.testing (CUPTI timer)
+dependencies = [
+    "torch==2.12.1",
+    "flashinfer-python[cu13]==0.6.13",
+    "flashinfer-cubin==0.6.13",
+    "safetensors>=0.4",
+    "numpy",
+    "einops",
+    "ninja",
+    "pyyaml>=6.0",
+    # --- kernel development stacks ---
+    "triton>=3.7",                      # Triton kernel dev (latest stable; torch 2.12 pins triton==3.7.1)
+    "nvidia-cutlass-dsl[cu13]==4.6.0",  # CuTe-DSL 4.6
+    "cuda-python>=13,<14",              # CUDA 13 Python bindings
+    # CUPTI Python bindings: bench_common.time_fn's primary timer is
+    # flashinfer.testing.bench_gpu_time_with_cupti, which does `from cupti import
+    # cupti` and gates on `version("cupti-python") >= 13`. Without this the env
+    # ships libcupti.so.13 but no binding, so timing SILENTLY fell back to CUDA
+    # events while still labelling rows `timer=cupti`. Pinned to 13.0.1 to match
+    # the frozen nvidia-cuda-cupti==13.0.85 (no other env churn).
+    "cupti-python==13.0.1",
+    # --- KDA (Kimi Delta Attention) baselines ---
+    # fla-core ships fla.ops.kda.chunk_kda: the Triton baseline of kda_backward
+    # and kda_forward's correctness reference; flash-kda is FlashKDA's fused
+    # CUTLASS forward, which fla dispatches to under no-grad when
+    # FLA_FLASH_KDA=1 (kda_forward's timed baseline). flash-kda compiles against torch, so images install
+    # it in a second `uv sync --frozen` pass (see `runtimes/Dockerfile`).
+    "fla-core==0.5.2",
+    "flash-kda",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv]
+no-build-isolation-package = ["flash-kda"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+flash-kda = { git = "https://github.com/MoonshotAI/FlashKDA.git", rev = "7afb9f454f160a6c4bbc0999beca0a8c40a38934" }
+
+[[tool.uv.dependency-metadata]]
+name = "flash-kda"
+version = "0.0.1+7afb9f4"
+requires-dist = []

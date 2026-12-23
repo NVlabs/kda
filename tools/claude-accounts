@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+
+image=kda
+if [[ "${1:-}" == --image ]]; then
+    image="${2:?--image requires a KDA image name}"
+    shift 2
+fi
+if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
+    echo "Usage: tools/claude-accounts [--image IMAGE] {login,token,gateway,status} ACCOUNT... [--url URL]"
+    echo "Use the same DOCKER_HOST as the build. See docs/claude-accounts.md."
+    exit 0
+fi
+network=none
+if [[ "${1:-}" == login || "${1:-}" == status ]]; then
+    network=host
+fi
+
+terminal=(-i)
+if [[ -t 0 && -t 1 ]]; then
+    terminal+=(-t)
+fi
+
+# As launcher/cellctl.sh: this user's rootless daemon, the rootful one only when DOCKER_HOST
+# names it; a rootless daemon maps the container's root onto this user, a rootful one needs this
+# user's own ids.
+if [[ -z "${DOCKER_HOST:-}" ]]; then
+    if [[ ! -S "/run/user/$(id -u)/docker.sock" ]]; then
+        echo "claude-accounts: no rootless docker daemon: start it with 'systemctl --user start docker'," \
+            "or set DOCKER_HOST=unix:///var/run/docker.sock to use the system's rootful daemon" >&2
+        exit 1
+    fi
+    export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
+fi
+if [[ "$(docker info --format '{{json .SecurityOptions}}' 2>/dev/null || true)" == *name=rootless* ]]; then
+    as_user="0:0"
+else
+    as_user="$(id -u):$(id -g)"
+fi
+
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+store="${project_root}/.humanize"
+umask 077
+mkdir -p "${store}/providers/claude"
+chmod 700 "${store}" "${store}/providers" "${store}/providers/claude"
+
+# The container sees only the Claude provider store. No GPU or host CLI is needed.
+exec docker run --rm "${terminal[@]}" \
+    --runtime runc --network "$network" \
+    --user "${as_user}" \
+    --env HOME=/tmp \
+    --volume "${store}/providers/claude:/tmp/.local/share/hmz/providers/claude" \
+    --volume "${project_root}/tools/claude_accounts.py:/opt/claude_accounts.py:ro" \
+    --workdir /tmp \
+    --entrypoint /opt/humanize/venv/bin/python "${image}" \
+    -P /opt/claude_accounts.py "$@"

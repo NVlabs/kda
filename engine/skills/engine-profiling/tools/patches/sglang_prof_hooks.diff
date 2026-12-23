@@ -1,0 +1,564 @@
+diff --git a/python/sglang/srt/entrypoints/openai/serving_base.py b/python/sglang/srt/entrypoints/openai/serving_base.py
+index d00b475..a677edb 100644
+--- a/python/sglang/srt/entrypoints/openai/serving_base.py
++++ b/python/sglang/srt/entrypoints/openai/serving_base.py
+@@ -298,3 +298,7 @@ class OpenAIServingBase(ABC):
+                 )
+ 
+         return body_routed_dp_rank
++
++from sglang.srt import prof_req_rec as _prof_req_rec  # measurement only
++
++_prof_req_rec.install_serving_base(OpenAIServingBase)
+diff --git a/python/sglang/srt/managers/detokenizer_manager.py b/python/sglang/srt/managers/detokenizer_manager.py
+index 7cb5de0..71d852c 100644
+--- a/python/sglang/srt/managers/detokenizer_manager.py
++++ b/python/sglang/srt/managers/detokenizer_manager.py
+@@ -567,3 +567,7 @@ def run_detokenizer_process(
+         if manager is not None:
+             manager.maybe_clear_socket_mapping()
+         parent_process.send_signal(signal.SIGQUIT)
++
++from sglang.srt import prof_req_rec as _prof_req_rec  # measurement only
++
++_prof_req_rec.install_detok(DetokenizerManager)
+diff --git a/python/sglang/srt/managers/scheduler.py b/python/sglang/srt/managers/scheduler.py
+index a50c085..722fd09 100644
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -6360,6 +6360,12 @@ def run_scheduler_process(
+     scheduler = None
+     try:
+         scheduler = Scheduler(server_args, port_args)
++        # measurement only (each one is a no-op unless its env var is set)
++        from sglang.srt import prof_pysample, prof_req_rec, prof_step_nvtx
++
++        prof_req_rec.install_scheduler(scheduler, tp_rank)
++        prof_step_nvtx.install(scheduler, tp_rank)
++        prof_pysample.start(tp_rank)
+ 
+         # Send initialization info back to the parent process
+         pipe_writer.send(scheduler.get_init_info())
+diff --git a/python/sglang/srt/managers/tokenizer_manager.py b/python/sglang/srt/managers/tokenizer_manager.py
+index ca3453f..f1e2ed2 100644
+--- a/python/sglang/srt/managers/tokenizer_manager.py
++++ b/python/sglang/srt/managers/tokenizer_manager.py
+@@ -4105,3 +4105,7 @@ def stamp_http_worker_ipc(obj: Any, ipc_name: str) -> None:
+             req.http_worker_ipc = ipc_name
+     elif isinstance(obj, BaseBatchReq):
+         obj.http_worker_ipcs = [ipc_name] * len(obj.rids)
++
++from sglang.srt import prof_req_rec as _prof_req_rec  # measurement only
++
++_prof_req_rec.install_tm(TokenizerManager)
+diff --git a/python/sglang/srt/prof_pysample.py b/python/sglang/srt/prof_pysample.py
+new file mode 100644
+index 0000000..a4f2af0
+--- /dev/null
++++ b/python/sglang/srt/prof_pysample.py
+@@ -0,0 +1,48 @@
++"""In-process Python stack sampler for the scheduler main thread (measurement only; never ship it).
++
++Why in-process: on a multi-GPU engine neither nsys --python-sampling (no .py frames in the export unless the
++process-tree CPU sampling mode works, which it did not on the engine) nor py-spy produced useful stacks.
++Launching the engine under py-spy gave zero samples while serving.
++
++Env: PYSAMPLE_DIR=<dir> enables it; PYSAMPLE_RANKS (default "0,4") picks TP ranks; PYSAMPLE_MS period (default 5).
++Writes $PYSAMPLE_DIR/pysample_r<rank>_<pid>.jsonl, one line per sample:
++  [time.perf_counter() (CLOCK_MONOTONIC s, same clock as prof_req_rec / prof_step_nvtx m=), ["func:file:line", ... innermost first]]
++The sampler thread needs the GIL, so a sample lands at the main thread's next GIL hand-off (at most one switch
++interval late). With a 5 ms period, samples are coarser than most GPU gaps: attribute idle time by share
++(share of a function among samples that fall in GPU-idle windows x total idle time), not gap by gap.
++"""
++import json
++import os
++import sys
++import threading
++import time
++
++
++def start(tp_rank):
++    d = os.environ.get("PYSAMPLE_DIR")
++    if not d or str(tp_rank) not in os.environ.get("PYSAMPLE_RANKS", "0,4").split(","):
++        return
++    os.makedirs(d, exist_ok=True)
++    tid = threading.main_thread().ident
++    period = float(os.environ.get("PYSAMPLE_MS", "5")) / 1000
++    path = os.path.join(d, f"pysample_r{tp_rank}_{os.getpid()}.jsonl")
++
++    def run():
++        f = open(path, "w")
++        buf = []
++        while True:
++            time.sleep(period)
++            t = time.perf_counter()
++            fr = sys._current_frames().get(tid)
++            st = []
++            while fr is not None and len(st) < 48:
++                co = fr.f_code
++                st.append(f"{co.co_name}:{os.path.basename(co.co_filename)}:{fr.f_lineno}")
++                fr = fr.f_back
++            buf.append([round(t, 6), st])
++            if len(buf) >= 400:
++                f.write("\n".join(json.dumps(x) for x in buf) + "\n")
++                f.flush()
++                buf.clear()
++
++    threading.Thread(target=run, name="pysample", daemon=True).start()
+diff --git a/python/sglang/srt/prof_req_rec.py b/python/sglang/srt/prof_req_rec.py
+new file mode 100644
+index 0000000..dca597c
+--- /dev/null
++++ b/python/sglang/srt/prof_req_rec.py
+@@ -0,0 +1,317 @@
++"""Request / step recorder for SGLang serving (measurement only; never ship it).
++
++Enabled by env PR_REC_DIR=<dir>. Each process appends JSON lines [t, kind, ...] to <dir>/<role>_<pid>.jsonl,
++t = time.perf_counter() (CLOCK_MONOTONIC on Linux: comparable across processes, with a client on the same node, with
++an NVML logger that uses time.monotonic(), and with the m=<ns> anchor of the step NVTX ranges).
++Rows are buffered and written after 0.4 s with no new rows or above 400,000 rows (see _Sink), so JSON encoding never
++competes for the GIL with a busy scheduler loop. Scheduler events only on TP rank 0. Rows are frozen to nested
++tuples before buffering: an earlier version kept lists, the GC tracked every buffered row and one gen-2 collection
++took ~39 ms inside the scheduler loop (a recorder-made stall).
++
++Step id: `it` is batch.forward_iter read AFTER run_batch (SGLang v0.5.23 sets it inside run_batch; read before, extend / mixed
++batches still have None and decode batches carry an older value).
++
++Known self-artifact: calibrate() calls torch.cuda.synchronize() on the first run_batch and on each busy->idle (about 4 ms
++of host time per idle transition). It only happens when the engine goes idle, but do not read on_idle latency from
++a run that has this recorder on.
++
++Events
++  http_in   [t, "http_in", rid]                        OpenAI-compatible routes only (native /generate has none)
++  tm_in     [t, "tm_in", rid]                          TokenizerManager.generate_request entry (before tokenizing text)
++  tm_disp   [t, "tm_disp", rid, n_input]               sent to the scheduler
++  tm_out    [t, "tm_out", [rid...], [completion_tokens...]]   output batch received from the detokenizer
++  dt        [t0, "dt", t1, n, [rid...]]                detokenizer batch (recv -> handled)
++  s_recv    [t, "s_recv", rid, n_input]                scheduler received the tokenized request
++  s_enq     [t, "s_enq", rid]                          added to the waiting queue
++  s_ing     [t0, "s_ing", t1, cpu, n]                  ingest_requests (only when it received something)
++  s_next    [t0, "s_next", t1, cpu, mode, n_wait, n_running]   get_next_batch_to_run (only when it returned a batch);
++                                                       n_wait = waiting-queue length after the decision
++  s_run     [t0, "s_run", t1, cpu, it, mode, bs, n_tok, reqs]   run_batch (host launch); reqs: extend -> [[rid, ext_len, prefix_len, host_hit]...],
++                                                       decode -> [rid...]
++  s_gpu     [it, "s_gpu", g0, g1]                       GPU span of run_batch's work on the forward stream (CUDA events -> host clock)
++  s_res     [t0, "s_res", t1, cpu, it, mode, [[rid, new_tokens, finished]...]]   process_batch_result
++  s_idle    [t, "s_idle"]                              on_idle (first call after busy)
++  s_cal     [t, "s_cal", ref_ms]                       GPU clock calibration point
++"""
++
++import json
++import os
++import threading
++import time
++
++_DIR = os.environ.get("PR_REC_DIR")
++ENABLED = bool(_DIR)
++_pc = time.perf_counter
++_tt = time.thread_time
++
++
++def _freeze(x):
++    """lists -> tuples (recursively): tuples of atoms are untracked by the GC, lists are not."""
++    return tuple(_freeze(v) for v in x) if isinstance(x, list) else x
++
++
++class _Sink:
++    """Rows are buffered in memory and written only when the process has been quiet for 0.4 s (no new rows), or the
++    buffer exceeds 400k rows, so JSON encoding never competes for the GIL with a busy scheduler / tokenizer loop."""
++
++    def __init__(self, role):
++        os.makedirs(_DIR, exist_ok=True)
++        self.path = os.path.join(_DIR, f"{role}_{os.getpid()}.jsonl")
++        self.buf = []
++        self.lock = threading.Lock()
++        threading.Thread(target=self._loop, daemon=True).start()
++
++    def add(self, row):
++        self.buf.append(_freeze(row))
++
++    def _loop(self):
++        last = 0
++        while True:
++            time.sleep(0.4)
++            n = len(self.buf)
++            if n and (n == last or n > 400000):
++                self.flush()
++                last = 0
++            else:
++                last = n
++
++    def flush(self):
++        if not self.buf:
++            return
++        with self.lock:
++            rows, self.buf = self.buf, []
++            with open(self.path, "a") as f:
++                f.write("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
++
++
++_sinks = {}
++
++
++def _sink(role):
++    s = _sinks.get(role)
++    if s is None:
++        s = _sinks[role] = _Sink(role)
++    return s
++
++
++def _rid1(rid):
++    return rid[0] if isinstance(rid, list) else rid
++
++
++# ---------------------------------------------------------------- HTTP / TokenizerManager process
++def install_serving_base(cls):
++    if not ENABLED:
++        return
++    orig = cls.handle_request
++
++    async def handle_request(self, request, raw_request):
++        _sink("tm").add([_pc(), "http_in", _rid1(getattr(request, "rid", None))])
++        return await orig(self, request, raw_request)
++
++    cls.handle_request = handle_request
++
++
++def install_tm(cls):
++    if not ENABLED:
++        return
++    orig_gen = cls.generate_request
++
++    def generate_request(self, obj, request=None):
++        _sink("tm").add([_pc(), "tm_in", _rid1(getattr(obj, "rid", None))])
++        return orig_gen(self, obj, request)
++
++    cls.generate_request = generate_request
++
++    def wrap_disp(name, is_async):
++        orig = getattr(cls, name)
++
++        def rec(obj):
++            rid = getattr(obj, "rid", None)
++            if isinstance(rid, str):
++                ids = getattr(obj, "input_ids", None)
++                _sink("tm").add([_pc(), "tm_disp", rid, len(ids) if ids is not None else None])
++
++        if is_async:
++            async def f(self, obj):
++                rec(obj)
++                return await orig(self, obj)
++        else:
++            def f(self, obj):
++                rec(obj)
++                return orig(self, obj)
++        setattr(cls, name, f)
++
++    wrap_disp("_dispatch_to_scheduler", False)
++    wrap_disp("_async_dispatch_to_scheduler", True)
++    orig_out = cls._handle_batch_output
++
++    async def _handle_batch_output(self, recv_obj):
++        ct = getattr(recv_obj, "completion_tokens", None)
++        _sink("tm").add([_pc(), "tm_out", list(recv_obj.rids), list(ct) if ct is not None else None])
++        return await orig_out(self, recv_obj)
++
++    cls._handle_batch_output = _handle_batch_output
++
++
++# ---------------------------------------------------------------- detokenizer process
++def install_detok(cls):
++    if not ENABLED:
++        return
++    orig = cls.handle_batch_token_id_out
++
++    def handle_batch_token_id_out(self, recv_obj):
++        t0 = _pc()
++        out = orig(self, recv_obj)
++        _sink("dt").add([t0, "dt", _pc(), len(recv_obj.rids), list(recv_obj.rids)])
++        return out
++
++    cls.handle_batch_token_id_out = handle_batch_token_id_out
++
++
++# ---------------------------------------------------------------- scheduler process (TP rank 0)
++def _mode(batch):
++    if batch is None:
++        return None
++    fm = batch.forward_mode
++    if fm.is_extend():
++        return "mixed" if fm.is_mixed() else "extend"
++    if fm.is_decode():
++        return "decode"
++    if fm.is_idle():
++        return "idle"
++    return str(fm)
++
++
++def install_scheduler(sched, tp_rank):
++    if not ENABLED or tp_rank != 0:
++        return
++    import collections
++
++    import torch
++
++    sk = _sink("sched")
++    st = {"ref": None, "t_ref": None, "pending": collections.deque(), "busy": False}
++
++    def stream():
++        fs = getattr(sched, "forward_stream", None)
++        return fs if fs is not None else torch.cuda.current_stream()
++
++    def calibrate():
++        torch.cuda.synchronize()
++        ev = torch.cuda.Event(enable_timing=True)
++        ev.record(stream())
++        ev.synchronize()
++        st["ref"], st["t_ref"] = ev, _pc()
++        sk.add([st["t_ref"], "s_cal", 0.0])
++
++    def drain(block=False):
++        q = st["pending"]
++        while q:
++            it, e0, e1 = q[0]
++            if not block and not e1.query():
++                break
++            if block:
++                e1.synchronize()
++            q.popleft()
++            ref, tr = st["ref"], st["t_ref"]
++            sk.add([it, "s_gpu", tr + ref.elapsed_time(e0) / 1e3, tr + ref.elapsed_time(e1) / 1e3])
++
++    o_recv = sched.process_input_requests
++
++    def process_input_requests(recv_reqs):
++        if recv_reqs:
++            t = _pc()
++            for r in recv_reqs:
++                rid = getattr(r, "rid", None)
++                if isinstance(rid, str):
++                    ids = getattr(r, "input_ids", None)
++                    sk.add([t, "s_recv", rid, len(ids) if ids is not None else None])
++        return o_recv(recv_reqs)
++
++    sched.process_input_requests = process_input_requests
++
++    o_enq = sched._add_request_to_queue
++
++    def _add_request_to_queue(req, *a, **k):
++        sk.add([_pc(), "s_enq", req.rid])
++        return o_enq(req, *a, **k)
++
++    sched._add_request_to_queue = _add_request_to_queue
++
++    o_ing = sched.ingest_requests
++
++    def ingest_requests(*a, **k):
++        t0, c0 = _pc(), _tt()
++        out = o_ing(*a, **k)
++        if out:
++            sk.add([t0, "s_ing", _pc(), _tt() - c0, len(out)])
++        return out
++
++    sched.ingest_requests = ingest_requests
++
++    o_next = sched.get_next_batch_to_run
++
++    def get_next_batch_to_run(*a, **k):
++        t0, c0 = _pc(), _tt()
++        plan = o_next(*a, **k)
++        b = plan.batch_to_run
++        if b is not None:
++            rb = getattr(plan, "running_batch", None)
++            sk.add([t0, "s_next", _pc(), _tt() - c0, _mode(b), len(sched.waiting_queue), len(rb.reqs) if rb is not None else None])
++        return plan
++
++    sched.get_next_batch_to_run = get_next_batch_to_run
++
++    o_run = sched.run_batch
++
++    def run_batch(batch, *a, **k):
++        if st["ref"] is None:
++            calibrate()
++        st["busy"] = True
++        mode = _mode(batch)
++        if mode in ("extend", "mixed"):
++            reqs = [[r.rid, r.extend_len, r.prefix_len, r.host_hit_length] for r in batch.reqs]
++        else:
++            reqs = [r.rid for r in batch.reqs]
++        n_tok = batch.extend_num_tokens if mode in ("extend", "mixed") else None
++        s = stream()
++        e0 = torch.cuda.Event(enable_timing=True)
++        e0.record(s)
++        t0, c0 = _pc(), _tt()
++        out = o_run(batch, *a, **k)
++        t1, c1 = _pc(), _tt()
++        e1 = torch.cuda.Event(enable_timing=True)
++        e1.record(s)
++        it = batch.forward_iter
++        sk.add([t0, "s_run", t1, c1 - c0, it, mode, len(batch.reqs), n_tok, reqs])
++        st["pending"].append((it, e0, e1))
++        drain()
++        return out
++
++    sched.run_batch = run_batch
++
++    o_res = sched.process_batch_result
++
++    def process_batch_result(batch, result, *a, **k):
++        before = [len(r.output_ids) for r in batch.reqs]
++        t0, c0 = _pc(), _tt()
++        out = o_res(batch, result, *a, **k)
++        t1, c1 = _pc(), _tt()
++        rows = [[r.rid, len(r.output_ids) - n0, bool(r.finished())] for r, n0 in zip(batch.reqs, before)]
++        sk.add([t0, "s_res", t1, c1 - c0, batch.forward_iter, _mode(batch), rows])
++        drain()
++        return out
++
++    sched.process_batch_result = process_batch_result
++
++    o_idle = sched.on_idle
++
++    def on_idle(*a, **k):
++        if st["busy"]:
++            st["busy"] = False
++            drain(block=True)
++            sk.add([_pc(), "s_idle"])
++            calibrate()
++        return o_idle(*a, **k)
++
++    sched.on_idle = on_idle
+diff --git a/python/sglang/srt/prof_step_nvtx.py b/python/sglang/srt/prof_step_nvtx.py
+new file mode 100644
+index 0000000..dce2baf
+--- /dev/null
++++ b/python/sglang/srt/prof_step_nvtx.py
+@@ -0,0 +1,128 @@
++"""Scheduler-step NVTX ranges for nsys (measurement only; never ship it). Enabled by env PROF_NVTX=1.
++
++Ranges on every TP rank's scheduler thread (nsys --trace=nvtx; kernels map to a step through the correlation id of
++the runtime call that launched them; CUDA-graph nodes carry the id of their cudaGraphLaunch):
++  S|<mode>|bs=<n>|tok=<extend tokens>|P=<n>:<tok>|E=<n>:<tok>|R=<n>|it=<forward_iter>|m=<perf_counter_ns>
++      Scheduler.run_batch (one scheduler step). mode = decode / extend / mixed / other. P = first-turn chunks (the
++      request's uncached part was > PROF_NVTX_BIG tokens, default 8192, when it was first scheduled), E = follow-up
++      extends, R = decoding rows riding in an extend / mixed batch (output_ids non-empty).
++      it = batch.forward_iter read BEFORE run_batch: NOT a step id (SGLang v0.5.23 sets it inside run_batch, so extend / mixed
++      batches show None and decode batches an older value). Re-number steps offline (nsys_step_reduce.py does it
++      from the recorder's s_run, which reads forward_iter after run_batch).
++      m = time.perf_counter_ns() right before the push (CLOCK_MONOTONIC): maps nsys time to the recorder / NVML clock.
++  sub-ranges, PROF_NVTX_SUBS = "attr.path.method:TAG,..." relative to the Scheduler, default
++      "model_worker._target_worker.forward_batch_generation:T,model_worker.draft_model_runner.forward:Dm"
++      (a missing attribute is skipped and reported in the install line).
++  H|in H|ing H|next H|res   scheduler loop outside run_batch: process_input_requests, ingest_requests,
++      get_next_batch_to_run, process_batch_result. Only while serving (a run_batch within the last 0.5 s), so the idle
++      busy-poll loop does not flood the trace.
++Hook points are SGLang v0.5.23 (Scheduler.run_batch etc.); re-check the names on another version.
++"""
++
++import functools
++import os
++import time
++
++ENABLED = os.environ.get("PROF_NVTX") == "1"
++_BIG = int(os.environ.get("PROF_NVTX_BIG", "8192"))
++_SUBS = os.environ.get(
++    "PROF_NVTX_SUBS",
++    "model_worker._target_worker.forward_batch_generation:T,model_worker.draft_model_runner.forward:Dm",
++)
++_ns = time.perf_counter_ns
++
++
++def _resolve(root, path):
++    obj = root
++    for p in path:
++        obj = getattr(obj, p, None)
++        if obj is None:
++            return None
++    return obj
++
++
++def _wrap(obj, name, tag, nv, last=None):
++    if obj is None or not hasattr(obj, name):
++        return False
++    orig = getattr(obj, name)
++
++    @functools.wraps(orig)
++    def f(*a, **k):
++        if last is not None and _ns() - last[0] > 500_000_000:
++            return orig(*a, **k)
++        nv.range_push(tag)
++        try:
++            return orig(*a, **k)
++        finally:
++            nv.range_pop()
++
++    setattr(obj, name, f)
++    return True
++
++
++def install(sched, tp_rank):
++    if not ENABLED:
++        return
++    import torch
++
++    nv = torch.cuda.nvtx
++    kind = {}
++    last = [0]
++
++    def label(batch):
++        fm = batch.forward_mode
++        reqs = batch.reqs or []
++        if fm.is_decode():
++            return f"S|decode|bs={len(reqs)}|tok=0|P=0:0|E=0:0|R={len(reqs)}"
++        if not fm.is_extend():
++            return f"S|{fm.name.lower() if hasattr(fm, 'name') else fm}|bs={len(reqs)}"
++        nP = tP = nE = tE = nR = 0
++        for r in reqs:
++            if len(r.output_ids) > 0:
++                nR += 1
++                continue
++            k = kind.get(r.rid)
++            if k is None:
++                try:
++                    unc = len(r.origin_input_ids) - int(r.prefix_len)
++                except Exception:
++                    unc = 0
++                k = kind[r.rid] = "P" if unc > _BIG else "E"
++                if len(kind) > 200000:
++                    kind.clear()
++            try:
++                n = int(r.extend_len)
++            except Exception:
++                n = 0
++            if k == "P":
++                nP += 1
++                tP += n
++            else:
++                nE += 1
++                tE += n
++        mode = "mixed" if fm.is_mixed() else "extend"
++        return f"S|{mode}|bs={len(reqs)}|tok={batch.extend_num_tokens}|P={nP}:{tP}|E={nE}:{tE}|R={nR}"
++
++    o_run = sched.run_batch
++
++    def run_batch(batch, *a, **k):
++        try:
++            lab = label(batch)
++        except Exception as e:  # never break serving for a label
++            lab = f"S|err|{type(e).__name__}"
++        last[0] = t = _ns()
++        nv.range_push(f"{lab}|it={getattr(batch, 'forward_iter', -1)}|m={t}")
++        try:
++            return o_run(batch, *a, **k)
++        finally:
++            nv.range_pop()
++
++    sched.run_batch = run_batch
++    subs = {}
++    for item in filter(None, (x.strip() for x in _SUBS.split(","))):
++        path, _, tag = item.rpartition(":")
++        parts = path.split(".")
++        subs[tag] = _wrap(_resolve(sched, parts[:-1]), parts[-1], tag, nv)
++    hs = {t: _wrap(sched, n, f"H|{t}", nv, last) for n, t in (("process_input_requests", "in"), ("ingest_requests", "ing"),
++                                                             ("get_next_batch_to_run", "next"), ("process_batch_result", "res"))}
++    print(f"[prof_step_nvtx] rank {tp_rank} installed: subs {subs} H {hs}", flush=True)

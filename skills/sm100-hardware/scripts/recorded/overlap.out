@@ -1,0 +1,34 @@
+# Recorded GB300 output of overlap.cu: each block is one run, plain or under ./lock.sh boost|base.
+== overlap plain
+# overlap | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2069 MHz
+MMA alone: 4096 MMAs in 524685 cycles [524685-524698] = 128.10 cyc/MMA
+ffma  iters  29368 | alone: work 514318 [514313-514318] cyc (116.94 /clk/SM), MMA 524685 | together: work 514448 [514433-514454] (116.91 /clk/SM), MMA 1036874 [1036857-1036897] (253.14 cyc/MMA), span 1036874 | work x1.000, MMA x1.976 | together/max(alone) 1.976, together/sum(alone) 0.998
+mufu  iters   8152 | alone: work 522434 [522434-522434] cyc (31.96 /clk/SM), MMA 524685 | together: work 566691 [566691-566691] (29.46 /clk/SM), MMA 524692 [524692-524692] (128.10 cyc/MMA), span 566827 | work x1.085, MMA x1.000 | together/max(alone) 1.080, together/sum(alone) 0.541
+deq   iters   4864 | alone: work 523250 [523247-523255] cyc (9.52 /clk/SM), MMA 524685 | together: work 547523 [546849-547523] (9.10 /clk/SM), MMA 536947 [533201-537106] (131.09 cyc/MMA), span 547651 | work x1.046, MMA x1.023 | together/max(alone) 1.044, together/sum(alone) 0.523
+tld   iters   3856 | alone: work 524723 [524723-524723] cyc (60.20 /clk/SM), MMA 524685 | together: work 565935 [565934-565935] (55.82 /clk/SM), MMA 524696 [524695-524696] (128.10 cyc/MMA), span 566071 | work x1.079, MMA x1.000 | together/max(alone) 1.079, together/sum(alone) 0.539
+clock 2069 MHz
+err=no error
+rc=0
+== overlap boost
+# overlap | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2070 MHz
+MMA alone: 4096 MMAs in 524684 cycles [524684-524698] = 128.10 cyc/MMA
+ffma  iters  29368 | alone: work 514317 [514312-514317] cyc (116.94 /clk/SM), MMA 524684 | together: work 514446 [514437-514463] (116.91 /clk/SM), MMA 1036857 [1036465-1036874] (253.14 cyc/MMA), span 1036857 | work x1.000, MMA x1.976 | together/max(alone) 1.976, together/sum(alone) 0.998
+mufu  iters   8152 | alone: work 522433 [522433-522433] cyc (31.96 /clk/SM), MMA 524684 | together: work 566691 [566691-566691] (29.46 /clk/SM), MMA 524691 [524691-524691] (128.10 cyc/MMA), span 566826 | work x1.085, MMA x1.000 | together/max(alone) 1.080, together/sum(alone) 0.541
+deq   iters   4864 | alone: work 523249 [523246-523254] cyc (9.52 /clk/SM), MMA 524684 | together: work 547446 [547428-547526] (9.10 /clk/SM), MMA 536869 [536868-537104] (131.07 cyc/MMA), span 547573 | work x1.046, MMA x1.023 | together/max(alone) 1.044, together/sum(alone) 0.523
+tld   iters   3856 | alone: work 524722 [524722-524722] cyc (60.20 /clk/SM), MMA 524684 | together: work 565934 [565934-565934] (55.82 /clk/SM), MMA 524694 [524694-524694] (128.10 cyc/MMA), span 566069 | work x1.079, MMA x1.000 | together/max(alone) 1.079, together/sum(alone) 0.539
+clock 2070 MHz
+err=no error
+rc=0
+== overlap base
+# overlap | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 1259 MHz
+MMA alone: 4096 MMAs in 524684 cycles [524684-524698] = 128.10 cyc/MMA
+ffma  iters  29368 | alone: work 514317 [514312-514317] cyc (116.94 /clk/SM), MMA 524684 | together: work 514446 [514435-514469] (116.91 /clk/SM), MMA 1036869 [1036474-1036870] (253.14 cyc/MMA), span 1036869 | work x1.000, MMA x1.976 | together/max(alone) 1.976, together/sum(alone) 0.998
+mufu  iters   8152 | alone: work 522433 [522433-522433] cyc (31.96 /clk/SM), MMA 524684 | together: work 566691 [566691-566691] (29.46 /clk/SM), MMA 524691 [524691-524691] (128.10 cyc/MMA), span 566826 | work x1.085, MMA x1.000 | together/max(alone) 1.080, together/sum(alone) 0.541
+deq   iters   4864 | alone: work 523249 [523246-523254] cyc (9.52 /clk/SM), MMA 524684 | together: work 547446 [547428-547526] (9.10 /clk/SM), MMA 536869 [536868-537104] (131.07 cyc/MMA), span 547573 | work x1.046, MMA x1.023 | together/max(alone) 1.044, together/sum(alone) 0.523
+tld   iters   3856 | alone: work 524722 [524722-524722] cyc (60.20 /clk/SM), MMA 524684 | together: work 565934 [565934-565934] (55.82 /clk/SM), MMA 524694 [524694-524694] (128.10 cyc/MMA), span 566069 | work x1.079, MMA x1.000 | together/max(alone) 1.079, together/sum(alone) 0.539
+clock 1259 MHz
+err=no error
+rc=0

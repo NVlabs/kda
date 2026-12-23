@@ -1,0 +1,145 @@
+{
+  "name": "mixed_mla_decode_h64_d512_k8128_k4512",
+  "op_type": "mixed_mla",
+  "description": "Single-token mixed FP8/FP4 sparse Multi-head Latent Attention. Fixed 128 sliding-window FP8 slots plus 512 compressed FP4 slots, padded by -1. K and V share each decoded latent. A single softmax includes both caches and the sink. No selected keys returns zero. Each physical page stores all payload rows followed by all scale rows. FP8 token: 512 E4M3 bytes + 16 E8M0 scales (groups of 32). FP4 record: 256 low-nibble-first E2M1 bytes + 32 E4M3 scales (groups of 16). Q normalization/rotary embedding, cache writes and output transforms are outside this op.",
+  "tags": [
+    "model:deepseek-v4.1-flash",
+    "status:draft",
+    "parallelism:unsharded",
+    "stage:decode"
+  ],
+  "axes": {
+    "B": {
+      "type": "var",
+      "description": "Runtime batch size."
+    },
+    "Tq": {
+      "type": "const",
+      "value": 1
+    },
+    "H": {
+      "type": "const",
+      "value": 64
+    },
+    "D": {
+      "type": "const",
+      "value": 512
+    },
+    "N8": {
+      "type": "var",
+      "description": "Allocated FP8 page count."
+    },
+    "P8": {
+      "type": "var",
+      "description": "Backend FP8 page size."
+    },
+    "N4": {
+      "type": "var",
+      "description": "Allocated FP4 page count."
+    },
+    "P4": {
+      "type": "var",
+      "description": "Backend FP4 page size."
+    },
+    "KVH": {
+      "type": "const",
+      "value": 1
+    },
+    "record8": {
+      "type": "const",
+      "value": 528
+    },
+    "record4": {
+      "type": "const",
+      "value": 288
+    },
+    "K8": {
+      "type": "const",
+      "value": 128
+    },
+    "K4": {
+      "type": "const",
+      "value": 512
+    }
+  },
+  "inputs": {
+    "Q": {
+      "shape": [
+        "B",
+        "Tq",
+        "H",
+        "D"
+      ],
+      "dtype": "bfloat16"
+    },
+    "KV8": {
+      "shape": [
+        "N8",
+        "P8",
+        "KVH",
+        "record8"
+      ],
+      "dtype": "int8",
+      "description": "Raw FP8 pages: P8*512 payload bytes followed by P8*16 scale bytes; the last axis is a nominal byte-count view."
+    },
+    "KV4": {
+      "shape": [
+        "N4",
+        "P4",
+        "KVH",
+        "record4"
+      ],
+      "dtype": "int8",
+      "description": "Raw FP4 pages: P4*256 payload bytes followed by P4*32 scale bytes; the last axis is a nominal byte-count view."
+    },
+    "indices8": {
+      "shape": [
+        "B",
+        "Tq",
+        "K8"
+      ],
+      "dtype": "int32",
+      "description": "Unique physical flattened indices; -1 padding."
+    },
+    "indices4": {
+      "shape": [
+        "B",
+        "Tq",
+        "K4"
+      ],
+      "dtype": "int32",
+      "description": "Unique physical flattened indices; -1 padding."
+    },
+    "attn_sink": {
+      "shape": [
+        "H"
+      ],
+      "dtype": "float32",
+      "description": "Per-head zero-value sink logit; -inf disables, +inf forces zero output."
+    },
+    "sm_scale": {
+      "shape": null,
+      "dtype": "float32",
+      "description": "Model default 1/sqrt(512)."
+    }
+  },
+  "outputs": {
+    "O": {
+      "shape": [
+        "B",
+        "Tq",
+        "H",
+        "D"
+      ],
+      "dtype": "bfloat16"
+    }
+  },
+  "constraints": [
+    "B >= 1",
+    "P8 >= 1",
+    "P4 >= 1",
+    "N8 >= 1",
+    "N4 >= 1"
+  ],
+  "reference": "import math\nimport torch\n\ndef unpack_e2m1(packed):\n    \"\"\"Decode low-nibble-first FP4 bytes without interpreting int8 numerically.\"\"\"\n    raw = packed.to(torch.int16) & 255\n    codes = torch.stack((raw & 15, raw >> 4), dim=-1).flatten(-2)\n    table = torch.tensor(\n        [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0],\n        dtype=torch.float32, device=packed.device,\n    )\n    return table[(codes & 7).long()] * torch.where((codes & 8) == 0, 1.0, -1.0)\n\n\ndef decode_e8m0(encoded):\n    \"\"\"E8M0 raw exponent bytes: 0..254 mean 2**(byte-127); 255 is invalid.\"\"\"\n    raw = encoded.to(torch.int32) & 255\n    assert bool((raw < 255).all()), \"E8M0 NaN scale is outside the contract\"\n    return torch.ldexp(torch.ones_like(raw, dtype=torch.float32), raw - 127)\n\n\ndef decode_e4m3(encoded):\n    \"\"\"Reinterpret byte carriers as finite E4M3FN values.\"\"\"\n    return encoded.contiguous().view(torch.float8_e4m3fn).float()\n\n\n@torch.no_grad()\ndef run(Q, KV8, KV4, indices8, indices4, attn_sink, sm_scale):\n    \"\"\"Gather both physical caches and normalize together with a zero-value sink.\"\"\"\n    bsz, tq, heads, dim = Q.shape\n    # FlashMLA's nominal [pages, page_size, 1, bytes_per_token] view is\n    # page-planar: all payload rows precede all scale rows within each page.\n    page8, page4 = KV8.flatten(1), KV4.flatten(1)\n    p8, p4 = KV8.shape[1], KV4.shape[1]\n    cache8 = torch.cat((page8[:, :p8 * 512].reshape(-1, 512),\n                        page8[:, p8 * 512:].reshape(-1, 16)), dim=-1)\n    cache4 = torch.cat((page4[:, :p4 * 256].reshape(-1, 256),\n                        page4[:, p4 * 256:].reshape(-1, 32)), dim=-1)\n    result = torch.zeros_like(Q)\n    for b in range(bsz):\n        for t in range(tq):\n            ix8 = indices8[b, t].long()\n            ix4 = indices4[b, t].long()\n            assert bool(((ix8 == -1) | ((ix8 >= 0) & (ix8 < len(cache8)))).all())\n            assert bool(((ix4 == -1) | ((ix4 >= 0) & (ix4 < len(cache4)))).all())\n            ix8, ix4 = ix8[ix8 >= 0], ix4[ix4 >= 0]\n            assert ix8.unique().numel() == ix8.numel()\n            assert ix4.unique().numel() == ix4.numel()\n            r8, r4 = cache8[ix8], cache4[ix4]\n            c8 = decode_e4m3(r8[:, :512])\n            c8 *= decode_e8m0(r8[:, 512:]).repeat_interleave(32, dim=-1)\n            c4 = unpack_e2m1(r4[:, :256])\n            c4 *= decode_e4m3(r4[:, 256:]).repeat_interleave(16, dim=-1)\n            c = torch.cat((c8, c4), dim=0)\n            if c.shape[0] == 0:\n                continue\n            logits = (Q[b, t].float() @ c.T) * float(sm_scale)\n            # The sink participates in the denominator and contributes zero value.\n            sink = attn_sink.float()[:, None]\n            logits = torch.cat((logits, sink), dim=-1)\n            probs = torch.softmax(logits, dim=-1)[:, :-1]\n            probs = torch.where(torch.isposinf(sink), 0.0, probs)\n            result[b, t] = (probs @ c).to(torch.bfloat16)\n    return result\n"
+}

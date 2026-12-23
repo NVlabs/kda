@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="278" viewBox="0 0 560 278" font-family="Arial, Helvetica, sans-serif">
+<title>Multi-stage judge and agent feedback in KDA</title>
+<rect width="560" height="278" fill="#FFFFFF"/>
+
+<!-- Column headers -->
+<text x="158" y="19" font-size="13.5" font-weight="700" fill="#50595A" text-anchor="middle">Judge Stages</text>
+<text x="452" y="19" font-size="13.5" font-weight="700" fill="#50595A" text-anchor="middle">Feedback to Agent</text>
+
+<!-- ============ Left Spine: 5 Uniform Blue Judge Stages (exact center x=158, pitch=50) ============ -->
+<!-- Stage 0 (y=30..64, center=47) -->
+<rect x="18" y="30" width="280" height="34" rx="8" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.4"/>
+<circle cx="38" cy="47" r="9.5" fill="#1F6FB5"/>
+<text x="38" y="51.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">0</text>
+<text x="158" y="52.2" font-size="15" font-weight="700" fill="#0B3D6B" text-anchor="middle">Static Check</text>
+
+<line x1="158" y1="64" x2="158" y2="73" stroke="#1F6FB5" stroke-width="1.8"/>
+<path d="M158 79 L153.5 72 L162.5 72 Z" fill="#1F6FB5"/>
+
+<!-- Stage 1 (y=80..114, center=97) -->
+<rect x="18" y="80" width="280" height="34" rx="8" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.4"/>
+<circle cx="38" cy="97" r="9.5" fill="#1F6FB5"/>
+<text x="38" y="101.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="158" y="102.2" font-size="15" font-weight="700" fill="#0B3D6B" text-anchor="middle">Smoke Test</text>
+
+<line x1="158" y1="114" x2="158" y2="123" stroke="#1F6FB5" stroke-width="1.8"/>
+<path d="M158 129 L153.5 122 L162.5 122 Z" fill="#1F6FB5"/>
+
+<!-- Stage 2 (y=130..164, center=147) -->
+<rect x="18" y="130" width="280" height="34" rx="8" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.4"/>
+<circle cx="38" cy="147" r="9.5" fill="#1F6FB5"/>
+<text x="38" y="151.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="158" y="152.2" font-size="15" font-weight="700" fill="#0B3D6B" text-anchor="middle">Public &amp; Stress</text>
+
+<line x1="158" y1="164" x2="158" y2="173" stroke="#1F6FB5" stroke-width="1.8"/>
+<path d="M158 179 L153.5 172 L162.5 172 Z" fill="#1F6FB5"/>
+
+<!-- Stage 3 (y=180..214, center=197) -->
+<rect x="18" y="180" width="280" height="34" rx="8" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.4"/>
+<circle cx="38" cy="197" r="9.5" fill="#1F6FB5"/>
+<text x="38" y="201.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="158" y="202.2" font-size="15" font-weight="700" fill="#0B3D6B" text-anchor="middle">Private Holdout</text>
+
+<line x1="158" y1="214" x2="158" y2="223" stroke="#1F6FB5" stroke-width="1.8"/>
+<path d="M158 229 L153.5 222 L162.5 222 Z" fill="#1F6FB5"/>
+
+<!-- Stage 4 (y=230..264, center=247) -->
+<rect x="18" y="230" width="280" height="34" rx="8" fill="#EDF4FC" stroke="#1F6FB5" stroke-width="1.4"/>
+<circle cx="38" cy="247" r="9.5" fill="#1F6FB5"/>
+<text x="38" y="251.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="158" y="252.2" font-size="15" font-weight="700" fill="#0B3D6B" text-anchor="middle">Isolated Timing</text>
+
+<!-- ============ Right Side: Three Clean 1-to-1 Feedback Outcomes (exact center x=452) ============ -->
+<!-- Stages 0-2 -> Detailed Feedback (Warm Amber, center y=97) -->
+<path d="M298 47 L328 47 L328 147 L298 147" fill="none" stroke="#D9822B" stroke-width="1.7"/>
+<line x1="298" y1="97" x2="352" y2="97" stroke="#D9822B" stroke-width="1.9"/>
+<path d="M361 97 L351 91.5 L351 102.5 Z" fill="#D9822B"/>
+
+<rect x="362" y="68" width="180" height="58" rx="10" fill="#FEF4E5" stroke="#D9822B" stroke-width="1.5"/>
+<text x="452" y="92.5" font-size="15.5" font-weight="700" fill="#9A540E" text-anchor="middle">Detailed Feedback</text>
+<text x="452" y="113" font-size="13.5" font-weight="600" fill="#5C3A14" text-anchor="middle">errors &amp; diagnostics</text>
+
+<!-- Stage 3 -> Pass / Fail Only (Crimson, center y=197) -->
+<line x1="298" y1="197" x2="352" y2="197" stroke="#A31F34" stroke-width="1.9"/>
+<path d="M361 197 L351 191.5 L351 202.5 Z" fill="#A31F34"/>
+
+<rect x="362" y="179" width="180" height="36" rx="10" fill="#FDEEEF" stroke="#A31F34" stroke-width="1.5"/>
+<text x="452" y="202.2" font-size="15.5" font-weight="700" fill="#A31F34" text-anchor="middle">Pass / Fail Only</text>
+
+<!-- Stage 4 -> Valid Score (Green, center y=247) -->
+<line x1="298" y1="247" x2="352" y2="247" stroke="#76B900" stroke-width="2.1"/>
+<path d="M361 247 L351 241.5 L351 252.5 Z" fill="#76B900"/>
+
+<rect x="362" y="229" width="180" height="36" rx="10" fill="#E4F2C7" stroke="#76B900" stroke-width="1.6"/>
+<circle cx="404" cy="247" r="8" fill="#76B900"/>
+<path d="M400 247.2 L402.8 250 L408.2 244" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="420" y="252.2" font-size="15.5" font-weight="700" fill="#1A1A1A">Valid Score</text>
+</svg>

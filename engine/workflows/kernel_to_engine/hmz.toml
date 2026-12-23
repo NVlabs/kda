@@ -1,0 +1,8 @@
+format = "0"
+type = "flow"
+id = "kernel_to_engine"
+name = "Kernel to engine"
+description = "Verify a frozen integration against stock, assess requested speedups and record next steps."
+
+[entries.kernel_to_engine]
+function = "__init__:kernel_to_engine"

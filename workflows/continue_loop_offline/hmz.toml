@@ -1,0 +1,9 @@
+format = "0"
+type = "flow"
+id = "continue_loop_offline"
+name = "Continue loop, offline"
+description = "The task once, then \"continue\" in the same offline session, until the budget is spent or three turns in a row fail."
+
+[entries.continue_loop_offline]
+function = "__init__:continue_loop_offline"
+name = "Continue loop, offline"

@@ -1,0 +1,8 @@
+format = "0"
+type = "flow"
+id = "task_review"
+name = "Task review"
+description = "An independent reviewer checks packaged tasks before kernel optimization."
+
+[entries.task_review]
+function = "__init__:task_review"

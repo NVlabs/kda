@@ -1,0 +1,43 @@
+# Recorded GB300 output of launch_cost.cu: each block is one run, plain or under ./lock.sh boost|base.
+== launch_cost plain
+# launch_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2066 MHz
+spin     0 cyc | eager         | per launch: events    1.45 us [1.41-1.79] | GPU period    1.43 us [1.39-1.75] | in-kernel 0.14 us
+spin     0 cyc | eager +blk    | per launch: events    1.25 us [1.24-1.26] | GPU period    1.23 us [1.22-1.23] | in-kernel 0.14 us
+spin     0 cyc | graph         | per launch: events    0.86 us [0.86-1.31] | GPU period    0.83 us [0.83-0.87] | in-kernel 0.05 us
+spin     0 cyc | graph +blk    | per launch: events    0.86 us [0.86-0.87] | GPU period    0.83 us [0.83-0.83] | in-kernel 0.05 us
+spin 20000 cyc | eager         | per launch: events   10.82 us [10.81-10.84] | GPU period   10.80 us [10.79-10.81] | in-kernel 9.70 us
+spin 20000 cyc | eager +blk    | per launch: events   10.82 us [10.81-10.83] | GPU period   10.79 us [10.79-10.80] | in-kernel 9.69 us
+spin 20000 cyc | graph         | per launch: events   10.51 us [10.49-11.01] | GPU period   10.47 us [10.47-10.48] | in-kernel 9.69 us
+spin 20000 cyc | graph +blk    | per launch: events   10.50 us [10.49-10.51] | GPU period   10.48 us [10.47-10.48] | in-kernel 9.70 us
+clock 2069 MHz
+err=no error
+rc=0
+== launch_cost boost
+# launch_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 2069 MHz
+spin     0 cyc | eager         | per launch: events   56.44 us [55.83-59.05] | GPU period   56.10 us [55.51-57.51] | in-kernel 0.14 us
+spin     0 cyc | eager +blk    | per launch: events    1.69 us [1.69-1.70] | GPU period    1.67 us [1.67-1.68] | in-kernel 0.14 us
+spin     0 cyc | graph         | per launch: events   55.59 us [55.54-61.28] | GPU period   55.11 us [55.02-60.20] | in-kernel 0.05 us
+spin     0 cyc | graph +blk    | per launch: events    4.10 us [4.10-4.11] | GPU period    4.07 us [4.06-4.07] | in-kernel 0.05 us
+spin 20000 cyc | eager         | per launch: events   53.16 us [52.78-55.21] | GPU period   52.87 us [52.49-54.62] | in-kernel 9.70 us
+spin 20000 cyc | eager +blk    | per launch: events   11.27 us [11.26-11.28] | GPU period   11.24 us [11.23-11.24] | in-kernel 9.70 us
+spin 20000 cyc | graph         | per launch: events   54.91 us [54.28-59.02] | GPU period   54.45 us [53.82-57.93] | in-kernel 9.69 us
+spin 20000 cyc | graph +blk    | per launch: events   12.31 us [12.31-12.31] | GPU period   12.28 us [12.28-12.28] | in-kernel 9.70 us
+clock 2069 MHz
+err=no error
+rc=0
+== launch_cost base
+# launch_cost | NVIDIA GB300 sm_103, 152 SMs | driver API 13020, runtime 13020
+clock 1260 MHz
+spin     0 cyc | eager         | per launch: events   57.59 us [55.88-60.84] | GPU period   57.24 us [55.51-59.30] | in-kernel 0.18 us
+spin     0 cyc | eager +blk    | per launch: events    2.15 us [2.14-2.16] | GPU period    2.12 us [2.11-2.12] | in-kernel 0.19 us
+spin     0 cyc | graph         | per launch: events   59.57 us [57.66-61.58] | GPU period   58.99 us [57.12-60.47] | in-kernel 0.09 us
+spin     0 cyc | graph +blk    | per launch: events    4.11 us [4.11-4.11] | GPU period    4.08 us [4.07-4.08] | in-kernel 0.09 us
+spin 20000 cyc | eager         | per launch: events   52.77 us [52.47-54.29] | GPU period   52.50 us [52.21-53.68] | in-kernel 15.93 us
+spin 20000 cyc | eager +blk    | per launch: events   17.89 us [17.89-17.94] | GPU period   17.86 us [17.85-17.90] | in-kernel 15.92 us
+spin 20000 cyc | graph         | per launch: events   55.80 us [55.17-58.99] | GPU period   55.31 us [54.75-58.11] | in-kernel 15.92 us
+spin 20000 cyc | graph +blk    | per launch: events   20.48 us [20.48-20.49] | GPU period   20.45 us [20.44-20.45] | in-kernel 15.91 us
+clock 1260 MHz
+err=no error
+rc=0

@@ -1,0 +1,86 @@
+{
+  "name": "moe-fp8-block-scale",
+  "description": "Captured DeepSeek-V3 MoE routing_logits and routing_bias tensors for moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048 from flashinfer-ai/flashinfer-trace.",
+  "repo_id": "flashinfer-ai/flashinfer-trace",
+  "repo_type": "dataset",
+  "revision": "da915083d4c7c5e61aa3005e3d17ae488e0fc71c",
+  "folder": "blob/workloads/moe/moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048",
+  "files": {
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_13f420b30bbe43548bf54556a0185219.safetensors": {
+      "size": 64184,
+      "sha256": "c9f5f7326c8fe15ee62758fa6b6dc18ff97a5c4e0406ac51cc06939d4dfe811e"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_25ff432053b5474d86dda63b7daf1734.safetensors": {
+      "size": 1712,
+      "sha256": "bcfb57a821d2602984c39e2819fbe62935f8750a1b87df08ce035feffdc9ddc7"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_547d24f37f554e2fab107fb57a41e73e.safetensors": {
+      "size": 7856,
+      "sha256": "d1e1fa6d6390e72e40b7986a66bb1bb603d358a6f495390a15b2153c560633b3"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_5b074f60cf5d449db9375e6ff0fa89b6.safetensors": {
+      "size": 53944,
+      "sha256": "41cec3a86466bdd620d0cb02438f183898abbf5ad1891b426a8a05759ebe17a5"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_5d8ecbc401024d0697fec81a0dab7163.safetensors": {
+      "size": 61112,
+      "sha256": "6bbb4db2b7ad95673a21100349b7c2103bd2f1e68b73ffd34e4a76a445c0492d"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_62adbb89946c4512881ab23d3819f740.safetensors": {
+      "size": 16056,
+      "sha256": "4564d7111a74dc0f38536e934273c1b8f8587f15ef9634344a9cb63a28f7b86a"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_6c6354ff369c41f3b577e01b70a015a7.safetensors": {
+      "size": 60088,
+      "sha256": "4dda9a6bf3dbcf29faa3bac681c22bbfbd7e0059788826b340da95e444718b35"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_886eb15cbc2f49ad8bd3d4244c38ed91.safetensors": {
+      "size": 15032,
+      "sha256": "0c08e337b7fae59cf0f68b1720704291a371ffe18e59695ed6a567ad842a45e6"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_8d2c57225e994c41aca633b282f92c78.safetensors": {
+      "size": 57016,
+      "sha256": "2c1ed7872e6356386357c984b43a509332eb13ece5ceaf41bc246e136b17a95a"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_90235a13a92d4cb0b552a5d13b119b2e.safetensors": {
+      "size": 923320,
+      "sha256": "094a35e7479961fa937631d710b0553ddbfbcd768af63ca401c91294f01c69e8"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_96384077a7da46bcb65b7c694586960d.safetensors": {
+      "size": 82616,
+      "sha256": "78006975cb78409c2db9b22b3415a25cd483eab66380d9f8579146f4147f951c"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_963f2f970f2e4f1688595246c239372e.safetensors": {
+      "size": 33464,
+      "sha256": "efd811d55d8d245e3f4ec6c03bb02e29c654c969c7c1a13651e097a9b1609fb5"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_a071bbc5a57648f6ac1346515429d92d.safetensors": {
+      "size": 59064,
+      "sha256": "c4729c540782a7fea7e1d38891f85bb1a3308e5f9c1e3cad085a247193cb399a"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_ad0adeae69b443b192dc6c7394302345.safetensors": {
+      "size": 14446272,
+      "sha256": "9f068e4fb617e7d5de7d69599c3838eae8ee0c190d1c0567d81716bf549949ac"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_b7a56d54b53740e1b95e08d5b31977f0.safetensors": {
+      "size": 17080,
+      "sha256": "a5275e764832f430f34bb1e7421ecb932071a90fff5e732aeadbceb5f9f58649"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_bcb1fd5c45f84a46b6e094fe7a988890.safetensors": {
+      "size": 12235456,
+      "sha256": "4e5d09a9bba20e3fdc43c9b2e507ef8c740de8b2134e503d2f62cbbec500e507"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_c0d3fb257396413c85038b179a27d3a1.safetensors": {
+      "size": 58040,
+      "sha256": "74e1c331bf763568dcd5358530fce625b84e504383c88162f6c475d16578ed8f"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_d517fa44dc8245ef9053f097b6b0cb76.safetensors": {
+      "size": 55992,
+      "sha256": "e7f716b5f5ccf433681bd26d915098ece1d442f1dddcf12a00dee13ca6541865"
+    },
+    "moe_fp8_block_scale_ds_routing_topk8_ng8_kg4_e32_h7168_i2048_e82e1e6107d24eb9ba26b15acd580832.safetensors": {
+      "size": 54968,
+      "sha256": "95f602ceabf55a7ff3425335c4ecaff13b06fc75b710bca91c8c7cb39f805ff9"
+    }
+  }
+}
