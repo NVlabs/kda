@@ -3,7 +3,7 @@
 
 """Ralph loop, offline -- the pinned humanize's ralph_loop, its agent granted no network.
 
-    hmz run -f ralph_loop_offline -a agent=claude/claude-opus-5:high -p budget.cost=5 "the task"
+    hmz run -f ./workflows/ralph_loop_offline -a agent=claude/claude-opus-5:high -p budget.cost=5 "the task"
 
 The flow is humanize's own `ralph_loop`, unchanged: the task again and again, a fresh session
 every round, so nothing carries over but the repository. A turn that fails counts as one

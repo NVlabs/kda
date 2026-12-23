@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 from hmz.runtime.flowing.environments import local_env
-from hmz.sdk.faking import FakeAgentDriver, run_fake
+from hmz.runtime.flowing.fakes import FakeAgentDriver, run_fake
 
 sys.path[:0] = [str(Path(__file__).parents[1])]
 import engine_to_kernel as e2k

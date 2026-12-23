@@ -3,7 +3,7 @@
 
 """Ralph loop, offline and timed -- ralph_loop_offline with a time limit on each round.
 
-    hmz run -f ralph_loop_timed_offline -a agent=claude/claude-opus-5:max \
+    hmz run -f ./workflows/ralph_loop_timed_offline -a agent=claude/claude-opus-5:max \
         -p budget.duration=8h -p turn_hours=1 "the task"
 
 The flow is ralph_loop_offline (the pinned humanize's ralph_loop, its agent granted no

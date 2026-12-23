@@ -3,7 +3,7 @@
 
 """Runs the task_review flow on hmz's fake agents: no model is called, the files are real.
 
-    uv run --no-project --python 3.13 --with hmz --with pytest pytest workflows/tests
+    uv run --no-project --python 3.13 --with hmz==0.5.0b1 --with pytest-asyncio --with pytest pytest workflows/tests
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from hmz.runtime.flowing.environments import local_env
-from hmz.sdk.faking import FakeAgentDriver, run_fake
+from hmz.runtime.flowing.fakes import FakeAgentDriver, run_fake
 
 sys.path[:0] = [str(Path(__file__).parents[1])]
 import task_review as tr

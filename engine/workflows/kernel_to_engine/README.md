@@ -36,7 +36,7 @@ Add `-p through=intake` for offline review or `-p through=pilot` to stop
 after the bounded installation test.
 
 ```sh
-hmz exec -f "$EDA/workflows/kernel_to_engine" \
+hmz run -f "$EDA/workflows/kernel_to_engine" \
   -a engineer=codex/gpt-6:high -a reviewer=claude/claude-opus-5-5:high \
   -p budget.duration=PT3H --backup none "Follow BRIEF.md"
 ```

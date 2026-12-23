@@ -380,32 +380,125 @@ wheels = [
 
 [[package]]
 name = "hmz"
-version = "0.4.5"
+version = "0.5.0b1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography" },
-    { name = "dateparser" },
+    { name = "hmz-cli" },
+    { name = "hmz-coganchor" },
+    { name = "hmz-daemon" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/78/e3/2b73961cfd070ada50ece2e5964cacc612d3a6c0fd6656f001445ac23599/hmz-0.5.0b1.tar.gz", hash = "sha256:d41b44219227ffed35c827b14caf0a0650af65b54f46d89d62771910011f54b4", size = 8634, upload-time = "2026-12-23T09:16:10.707Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c0/9f/4aadee2a48468772dc5a8fb4ac734bc3fdf0f7efa110e3539421459dce91/hmz-0.5.0b1-py3-none-any.whl", hash = "sha256:afa4e656a3dcf890d72fde5a725eceadd577b2aa9e8fa59007bb4164adf3f6bf", size = 8992, upload-time = "2026-12-23T06:22:42.85Z" },
+]
+
+[package.optional-dependencies]
+kimi = [
+    { name = "hmz-daemon", extra = ["kimi"] },
+]
+tui = [
+    { name = "hmz-tui" },
+]
+
+[[package]]
+name = "hmz-cli"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hmz-core" },
+    { name = "hmz-sdk" },
+    { name = "packaging" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e9/23/65a81c77afb9829d4f45f90a725f9e06f4e129a3c1647e8bdc7617d6dcd6/hmz_cli-0.5.0b1.tar.gz", hash = "sha256:2559260e37750bdc1c8511f40932884b4a368a50244a431e1bd6a440a8ee20e6", size = 168867, upload-time = "2026-12-23T09:16:11.79Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/62/9d/9025022b172b39d3968007ff98900fcc6537433e3e2fb5cc6df2e0eec40d/hmz_cli-0.5.0b1-py3-none-any.whl", hash = "sha256:325250c60a0944b625c03980d8f539c52e19f7a11e8c2b7e06f1f05c17c7310e", size = 191022, upload-time = "2026-12-23T09:07:03.31Z" },
+]
+
+[[package]]
+name = "hmz-coganchor"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hmz-core" },
     { name = "json5" },
     { name = "markdown-it-py" },
     { name = "packaging" },
     { name = "psutil" },
-    { name = "ptyprocess" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/9c/1614a1836783427126abc5a4a9b2197435f8c84ad73e8daf949f98e28478/hmz_coganchor-0.5.0b1.tar.gz", hash = "sha256:6ba074cb675c99e1d8678e7ee9c3f68a96e8b7860e3c2c510e7b709c614cf158", size = 38800367, upload-time = "2026-12-23T09:16:14.687Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7d/3c/d468013faf09d8f5c8bc0bb0500becfcf18d1ffdc04558ecbcc2687eb29b/hmz_coganchor-0.5.0b1-py3-none-any.whl", hash = "sha256:9e65f5391dd24251a739c74e6cc07e63dac9f470273f178f968609fd31aeae89", size = 38841396, upload-time = "2026-12-23T09:08:12.527Z" },
+]
+
+[[package]]
+name = "hmz-core"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
     { name = "pydantic" },
-    { name = "pyfiglet" },
-    { name = "pyinstrument" },
-    { name = "pyte" },
     { name = "pyyaml" },
-    { name = "rich" },
     { name = "semver" },
     { name = "sentry-sdk", version = "3.1.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "textual", extra = ["syntax"] },
     { name = "tomlkit" },
     { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/72/54/643a9fb8b3bc3fb15fd4d94d1897c5f2446e7e628fc98ed659b852a204de/hmz_core-0.5.0b1.tar.gz", hash = "sha256:79882e31c6809870e5b5805c64bf5d919440e43792e3ea1756ac25cd48ae3997", size = 492379, upload-time = "2026-12-23T09:16:20.46Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/de/8f/60b2655101ecdb334828a1756d6c77814e0baf72678085b7e33b8fbce351/hmz_core-0.5.0b1-py3-none-any.whl", hash = "sha256:00aa17cc3db8d23965f995c450fa7ccf90e8c6e3d72159779b1d98cb7c623754", size = 537182, upload-time = "2026-12-23T09:11:49.294Z" },
+]
+
+[[package]]
+name = "hmz-daemon"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dateparser" },
+    { name = "hmz-coganchor" },
+    { name = "hmz-core" },
+    { name = "json5" },
+    { name = "packaging" },
+    { name = "psutil" },
+    { name = "ptyprocess" },
+    { name = "pyinstrument" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/33/06/b0b26e4e090d0a61e609fd8cccdf7560f1d4d22508b0bc218448f850fc8e/hmz_daemon-0.5.0b1.tar.gz", hash = "sha256:f0899a524fd79f2bc1d634a94ab5a65b42e9e8dee5e28b7315e7223c7a276943", size = 1333113, upload-time = "2026-12-23T09:16:21.841Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fb/6c/652cda71770cd59efc412de829216d93c5b8667eb05487c7dbc5784b7705/hmz_daemon-0.5.0b1-py3-none-any.whl", hash = "sha256:5eee758c3acf4c28b5dc876bbf8133b5ee0421df08764ef18098bf5487cee7ba", size = 1475606, upload-time = "2026-12-23T09:13:02.035Z" },
+]
+
+[package.optional-dependencies]
+kimi = [
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b5/84/37bb8dcc23c9131bd1538c9eb76ee6c7218b6f42e8f2194f66c8d7b81a88/hmz-0.4.5.tar.gz", hash = "sha256:517dbc7736d2b25d744db6ee0a7901217eafa98927b386c947e185ecd4244e69", size = 42068786, upload-time = "2026-12-18T23:09:02.67Z" }
+
+[[package]]
+name = "hmz-sdk"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hmz-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f6/52/8779a65dc05e693dad8aca8bdaefd0b021d6caed7100592d24cd2509af02/hmz_sdk-0.5.0b1.tar.gz", hash = "sha256:58d254473b82876008b4e0521b338618a0e3202f0b316475a752287d73bef04f", size = 113796, upload-time = "2026-12-23T09:16:23.245Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/70/a4/6a69a14ee895b54723a50d9d56c60c87f64d9970a0776e79320ff9089f05/hmz-0.4.5-py3-none-any.whl", hash = "sha256:b6a87779bd3765fc874abe8e51409f8d93f9625456b43e6c55466b3b58fc2b41", size = 42470688, upload-time = "2026-12-18T23:08:56.995Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/16/93dbcfdc3a0474328ea057bd6d6dbdef4557a04f32e9ea010b02cb1d98ce/hmz_sdk-0.5.0b1-py3-none-any.whl", hash = "sha256:4a6cdd3f8b94016e2983332d1dda862fdb45e6b6c296fd3645d1e993c2c8d328", size = 136214, upload-time = "2026-12-23T09:14:19.355Z" },
+]
+
+[[package]]
+name = "hmz-tui"
+version = "0.5.0b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hmz-core" },
+    { name = "pyfiglet" },
+    { name = "pyte" },
+    { name = "rich" },
+    { name = "textual", extra = ["syntax"] },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b6/2f/c2ac51e8950ed14923d8523814bbeb81f707774d817737ccd0e2ca2b2764/hmz_tui-0.5.0b1.tar.gz", hash = "sha256:bf4f0b2d3472fcbf011010e7d057a4b6dce679ccc845df6c1fcfe7b9f9447777", size = 577160, upload-time = "2026-12-23T09:16:24.436Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1c/a4/63a53dfe4eb2fdd73936afbd76f36ef2f304959b54cd720f204ef864e063/hmz_tui-0.5.0b1-py3-none-any.whl", hash = "sha256:237ae99833b39e0152dd910db00b74fd885d478b0dc5128dc6b1885068088943", size = 632098, upload-time = "2026-12-23T09:15:11.493Z" },
 ]
 
 [[package]]
@@ -515,7 +608,7 @@ dev = [
     { name = "pytest" },
 ]
 host = [
-    { name = "hmz", marker = "python_full_version >= '3.13'" },
+    { name = "hmz", extra = ["kimi", "tui"], marker = "python_full_version >= '3.13'" },
 ]
 wandb = [
     { name = "wandb" },
@@ -538,7 +631,7 @@ dev = [
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", specifier = ">=9.0.3" },
 ]
-host = [{ name = "hmz", marker = "python_full_version >= '3.13'", specifier = ">=0.4.5" }]
+host = [{ name = "hmz", extras = ["kimi", "tui"], marker = "python_full_version >= '3.13'", specifier = "==0.5.0b1" }]
 wandb = [{ name = "wandb", specifier = ">=0.19" }]
 
 [[package]]

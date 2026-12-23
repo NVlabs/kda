@@ -19,16 +19,16 @@ project's directory (see README.md):
    an evening report, STATUS.md rewritten and the day's cleanup, all committed to the root's
    own git repository.
 
-    hmz exec -f @eda/daily_meeting:kickoff -a coordinator=claude/<model>:high \\
+    hmz run -f @eda/daily_meeting:kickoff -a coordinator=claude/<model>:high \\
         -a reviewer=codex/<model>:high -p budget.duration=PT2H "the outcome, deadline and constraints"
-    hmz exec -f @eda/daily_meeting:daily_meeting -a coordinator=claude/<model>:high \\
+    hmz run -f @eda/daily_meeting:daily_meeting -a coordinator=claude/<model>:high \\
         -a reviewer=codex/<model>:high -a ideator_a=claude/<model>:high \\
         -a ideator_b=codex/<model>:high -a synth=claude/<model>:high \\
         -a worker=claude/<model>:high -p budget.duration=PT24H -p unattended=true "today: ..."
 
 Any harness may fill any role; `ideator_a` and `ideator_b` are the two brainstorm teams, best
-given to two different model families. Both flows talk to you, so start them from `hmz` (the terminal
-interface). Under `hmz exec` nobody is at the prompt: kickoff leaves its open questions PENDING
+given to two different model families. Both flows talk to you, so start them from `hmz tui` (the terminal
+interface). Under `hmz run` nobody is at the prompt: kickoff leaves its open questions PENDING
 in CHARTER.draft.md and stops, and the daily meeting refuses to start unless `-p unattended=true`.
 """
 
@@ -705,7 +705,7 @@ async def kickoff(task: str, *, agents: KickoffAgents, envs: Envs, params: Kicko
     if held is None and not said and not brief.strip():
         raise ValueError("kickoff needs the project in your own words -- the outcome, the deadline, where the "
                          "constraints are -- as the task, or as a file: the param `input` (-p input=<path>, or "
-                         "in hmz the flow's menu, /flow)"
+                         "in the hmz tui flow menu, /flow)"
                          + ("; with a charter agreed, the change you want" if agreed is not None else ""))
 
     talk, person = await coordinator.spawn(), await human.spawn()
@@ -785,7 +785,7 @@ async def kickoff(task: str, *, agents: KickoffAgents, envs: Envs, params: Kicko
     await _commit(ws, root, "kickoff: draft charter")
     if left := _pending(await _read(ws, draft) or ""):
         raise ValueError(f"{draft}: {', '.join(left)} still PENDING. Answer them in the file (replace PENDING), then "
-                         f"run daily_meeting:kickoff again from hmz to be asked the rest: {RESUME_HOW}.")
+                         f"run daily_meeting:kickoff again from hmz tui to be asked the rest: {RESUME_HOW}.")
 
     overview = f"{root}/OVERVIEW.md"
     for _ in range(2):
@@ -801,7 +801,7 @@ async def kickoff(task: str, *, agents: KickoffAgents, envs: Envs, params: Kicko
                          heard=heard, after=guard)
     if yes is None:
         raise ValueError(f"{draft}: the charter was not confirmed, so nothing was adopted. Run "
-                         f"daily_meeting:kickoff again from hmz to read it back and confirm: {RESUME_HOW}.")
+                         f"daily_meeting:kickoff again from hmz tui to read it back and confirm: {RESUME_HOW}.")
 
     await guard()
     text = KICKOFF_FROM.sub("", NOT_REVIEWED.sub("", KICKOFF_STATE.sub("", await _read(ws, draft) or "")))
@@ -1526,7 +1526,7 @@ async def daily_meeting(task: str, *, agents: MeetingAgents, envs: Envs, params:
     briefs = _split(charter)[1]  # the human's briefs at its end, which the flow keeps as they are
     charter_body = _split(charter)[0]
     if human.away and not params.unattended:
-        raise ValueError("nobody is at the prompt to agree the day's plan: run this from hmz, "
+        raise ValueError("nobody is at the prompt to agree the day's plan: run this from hmz tui, "
                          "or pass -p unattended=true to keep the plan inside the charter, unconfirmed")
     await _ensure_root(ws, root)
 

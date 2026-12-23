@@ -12,7 +12,7 @@ You agree on a charter with the coordinator, then review each day's plan.
 
 ## Run
 
-[Register the flows](../README.md#setup) and start `hmz` in the project
+[Register the flows](../README.md#setup) and start `hmz tui` in the project
 directory. Run the kickoff with the project in your own words, then the
 meeting each day.
 
@@ -33,7 +33,7 @@ end the morning talk.
 A shell kickoff creates `CHARTER.draft.md` and stops for human confirmation.
 
 ```sh
-hmz exec -f @eda/daily_meeting:kickoff -a coordinator=claude/claude-opus-5-5:high \
+hmz run -f @eda/daily_meeting:kickoff -a coordinator=claude/claude-opus-5-5:high \
   -a reviewer=codex/gpt-6:high -p budget.duration=PT2H "the project in your own words"
 ```
 
@@ -43,7 +43,7 @@ confirmed, you can run a meeting unattended. The plan stays within the
 charter and is marked unconfirmed.
 
 ```sh
-hmz exec -f @eda/daily_meeting:daily_meeting -a coordinator=claude/claude-opus-5-5:high \
+hmz run -f @eda/daily_meeting:daily_meeting -a coordinator=claude/claude-opus-5-5:high \
   -a reviewer=codex/gpt-6:high -a worker=claude/claude-opus-5-5:high \
   -a ideator_a=claude/claude-opus-5-5:high -a ideator_b=codex/gpt-6:high \
   -a synth=claude/claude-opus-5-5:high -p budget.duration=PT24H -p unattended=true "today: ..."

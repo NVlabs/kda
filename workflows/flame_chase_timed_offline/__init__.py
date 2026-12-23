@@ -3,7 +3,7 @@
 
 """Flame chase, offline and timed -- flame_chase_offline with a time limit on each turn.
 
-    hmz run -f flame_chase_timed_offline -a first_chaser=claude/claude-opus-5:max \
+    hmz run -f ./workflows/flame_chase_timed_offline -a first_chaser=claude/claude-opus-5:max \
         -a second_chaser=codex/gpt-6.1-sol:max -p budget.duration=8h -p turn_hours=1 "the task"
 
 The flow is flame_chase_offline (the pinned humanize's flame_chase, its chasers granted no

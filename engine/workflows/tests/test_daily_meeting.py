@@ -3,7 +3,7 @@
 
 """Runs the daily_meeting flows on hmz's fake agents: no model is called, the files are real.
 
-    uv run --no-project --python 3.13 --with hmz --with pytest pytest workflows/tests
+    uv run --no-project --python 3.13 --with hmz==0.5.0b1 --with pytest-asyncio --with pytest pytest workflows/tests
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from typing import Any
 from hmz.flows import Budget, HarnessSandboxed
 from hmz.runtime.flowing import harnessing
 from hmz.runtime.flowing.environments import local_env
-from hmz.sdk.faking import FakeAgentDriver, FakeOutworlder, run_fake
+from hmz.runtime.flowing.fakes import FakeAgentDriver, FakeOutworlder, run_fake
 
 sys.path[:0] = [str(Path(__file__).parents[1])]
 import daily_meeting as dm  # noqa: E402

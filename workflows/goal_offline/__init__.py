@@ -3,7 +3,7 @@
 
 """Goal, offline -- the pinned humanize's goal, its agent granted no network.
 
-    hmz run -f goal_offline -a worker=claude/claude-opus-5-5:max -p budget.duration=24h "the task"
+    hmz run -f ./workflows/goal_offline -a worker=claude/claude-opus-5-5:max -p budget.duration=24h "the task"
 
 The flow is humanize's own `goal`, unchanged: one turn, `/goal <task>`, in one session, so the
 model keeps working until it says the goal is met, or the budget is spent. Only a harness with a

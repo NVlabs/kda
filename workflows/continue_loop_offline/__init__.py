@@ -3,7 +3,7 @@
 
 """Continue loop, offline -- the pinned humanize's continue_loop, its agent granted no network.
 
-    hmz run -f continue_loop_offline -a agent=claude/claude-opus-5-5:max -p budget.duration=24h "the task"
+    hmz run -f ./workflows/continue_loop_offline -a agent=claude/claude-opus-5-5:max -p budget.duration=24h "the task"
 
 The flow is humanize's own `continue_loop`, unchanged: one session for the whole run, the task
 sent once and then "continue" after every turn that answered (one that answered nothing, or

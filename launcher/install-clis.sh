@@ -22,12 +22,17 @@ test "$(node --version)" = v22.24.0
 
 claude_version=${CLAUDE_CODE:-2.1.345}
 codex_version=${CODEX:-0.177.1}
+# Humanize drives Kimi over Kimi Agent Protocol 1.x (Kimi Code 2.7+).
+kimi_version=2.9.1
 npm install -g --no-fund --no-audit \
-    "@anthropic-ai/claude-code@$claude_version" "@openai/codex@$codex_version" "$@"
+    "@anthropic-ai/claude-code@$claude_version" "@openai/codex@$codex_version" \
+    "@moonshot-ai/kimi-code@$kimi_version"
 
 test "$(claude --version)" = "$claude_version (Claude Code)"
 test "$(codex --version)" = "codex-cli $codex_version"
+test "$(kimi --version)" = "$kimi_version"
 claude --help >/dev/null
+kimi web --help >/dev/null
 # Codex needs its native helper for tool execution.
 helper=$(find "$(npm root -g)/@openai/codex" -type f -name codex-code-mode-host -print -quit)
 test -n "$helper"

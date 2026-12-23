@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from hmz.runtime.flowing.environments import local_env
-from hmz.sdk.faking import FakeAgentDriver, run_fake
+from hmz.runtime.flowing.fakes import FakeAgentDriver, run_fake
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import kernel_to_engine as flow

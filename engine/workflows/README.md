@@ -12,8 +12,9 @@ host with access to the deployment.
 
 ## Setup
 
-From the KDA repository root, install the PyPI release of `hmz` and
-activate the host environment. The examples use `hmz exec` (0.4.5).
+From the KDA repository root, install the pinned Humanize beta
+and activate the host environment. Use `hmz run` for shell commands
+and `hmz tui` for interactive sessions.
 
 ```sh
 uv sync --locked
@@ -22,7 +23,7 @@ export EDA="$PWD/engine"
 hmz --version
 ```
 
-For a standalone EDA checkout, run `uv tool install --python 3.13 hmz`
+For a standalone EDA checkout, run `uv tool install --python 3.13 'hmz[tui]==0.5.0b1'`
 and set `EDA` to the checkout root.
 
 Sign in to the agent CLIs. Keep the environment active when you change
@@ -33,8 +34,8 @@ You can run any flow by path. For the daily meeting in the `hmz` terminal,
 register the flow first.
 
 ```sh
-hmz flowverses add "$EDA/workflows" --name eda
-hmz flowverses install @eda/daily_meeting --version current
+hmz flow source add "$EDA/workflows" --name eda
+hmz flow install @eda/daily_meeting --version current
 ```
 
 The two engine workflows give engineers full access and reviewers read-only
