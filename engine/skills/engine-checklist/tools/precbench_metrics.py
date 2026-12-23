@@ -14,11 +14,12 @@ exactly). Then:
         new.add(changed_kernel(x), ref); base.add(baseline_kernel(x), ref)
     case = make_case("gemv", "M=8 N=8192 K=1024", new.summary(), base.summary(),
                      bitwise=bitwise_equal(o, b))   # o, b: changed / baseline outputs of the same input
-    verdict([case, ...])                       # per kernel family: PASS / FLAG / FAIL
+    verdict([case, ...])                       # per kernel family: PASS / FLAG / FAIL / NO DATA
 (make_case takes the changed summary first and the baseline summary second; its result keys are "change" / "baseline".)
 
-Metrics (pooled over every element of a case):
-  relL2       ||out - ref||_2 / ||ref||_2
+Metrics (pooled over every element of a case; n = elements measured, 0 when the path never ran):
+  relL2       ||out - ref||_2 / ||ref||_2, or inf when the reference is all zero and the output is not (a zero-norm
+              reference cannot hide error)
   max_rowrms  max |out - ref| / RMS(ref row)
   off_nearest share of elements != the nearest representable value of ref (bf16 for bf16 outputs, fp32 for fp32)
   gt1ulp      share of elements with |out - ref| > 1 ulp(ref) of that format
@@ -26,11 +27,12 @@ Paths that are not run-to-run deterministic (e.g. ready-order reductions): repea
 distribution.
 
 Verdict per kernel family, on changed / baseline ratios (screening values from one set of kernel families; re-derive
-them for yours):
+them for yours). A case only counts when BOTH paths measured elements; an unrun case reports NO DATA instead of a ratio:
   PASS  median relL2 ratio <= 1.02 and max relL2 ratio <= 1.15 and median off_nearest ratio <= 1.10
         (the off_nearest term is skipped when both sides are < 1e-4)
   FAIL  median relL2 ratio > 1.05, or median off_nearest ratio > 1.5 with the changed path's off_nearest > 1e-3
   FLAG  otherwise: say which cases and whether it looks systematic.
+  NO DATA  no case in the family measured anything (n = 0, n_no_data = how many cases were dropped).
 A FAIL is a screen, not a ruling. "Lower precision" needs BOTH: the error is systematically larger, AND the cause is a
 lower-precision dtype, an approximation, or more values landing in a lower-precision representation. Same dtype with a
 different accumulation order and same-order error is a reordering.
@@ -99,7 +101,7 @@ class Acc:
         self.n += d.numel()
 
     def summary(self):
-        return {"relL2": math.sqrt(self.se / self.sr) if self.sr > 0 else 0.0, "max_rowrms": self.maxrow,
+        return {"relL2": _rel_l2(self.se, self.sr), "max_rowrms": self.maxrow,
                 "off_nearest": self.off / max(self.n, 1), "gt1ulp": self.gt1 / max(self.n, 1), "n": self.n}
 
 
@@ -129,10 +131,21 @@ class Hash:
         return self.h.hexdigest()[:20]
 
 
+def _rel_l2(se, sr):
+    if sr > 0:
+        return math.sqrt(se / sr)
+    return 0.0 if se == 0 else float("inf")  # an all-zero reference cannot hide a nonzero error
+
+
 def _ratio(a, b):
     if b == 0:
         return 1.0 if a == 0 else float("inf")
     return a / b
+
+
+def _measured(case):
+    """True when both paths of this case pooled elements: an unrun Acc reports relL2 0.0, not a small error."""
+    return all(case[side].get("n", 1) for side in ("change", "baseline"))
 
 
 def make_case(family, shape, change, baseline, bitwise=False, **extra):
@@ -151,7 +164,14 @@ def verdict(cases):
     for c in cases:
         fams.setdefault(c["family"], []).append(c)
     out = {}
-    for fam, cs in fams.items():
+    for fam, all_cs in fams.items():
+        cs = [c for c in all_cs if _measured(c)]
+        no_data = len(all_cs) - len(cs)
+        if not cs:
+            # Nothing was measured: reporting ratios here would read as a clean pass.
+            out[fam] = {"n": 0, "n_no_data": no_data, "call": "NO DATA", "median_ratio_relL2": None,
+                        "max_ratio_relL2": None, "median_ratio_off": None, "n_worse_5pct": 0, "worse_cases": []}
+            continue
         rl = [c["ratio_relL2"] for c in cs]
         offs = [c for c in cs if max(c["change"]["off_nearest"], c["baseline"]["off_nearest"]) >= OFF_FLOOR]
         ro = [c["ratio_off"] for c in offs]
@@ -165,6 +185,6 @@ def verdict(cases):
             call = "PASS"
         else:
             call = "FLAG"
-        out[fam] = {"n": len(cs), "median_ratio_relL2": med_l2, "max_ratio_relL2": max_l2, "median_ratio_off": med_off,
-                    "n_worse_5pct": len(worse), "worse_cases": worse[:20], "call": call}
+        out[fam] = {"n": len(cs), "n_no_data": no_data, "median_ratio_relL2": med_l2, "max_ratio_relL2": max_l2,
+                    "median_ratio_off": med_off, "n_worse_5pct": len(worse), "worse_cases": worse[:20], "call": call}
     return out
