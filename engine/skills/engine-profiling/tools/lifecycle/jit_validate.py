@@ -13,7 +13,10 @@
 # Checks (each one must pass):
 #   files      summary.json / phases.txt / events_after_up.tsv exist; probe build OK (build.txt has BUILD_OK, if present);
 #              analyze finished (analyze.log has "ok <n> events")
-#   engine     the ready pattern in the engine log, 0 Traceback
+#   engine     every srv_*.log[.gz] of the run is read (a TP run writes one log per rank): the ready pattern in at
+#              least one of them, 0 Traceback in any of them. No discoverable log fails the check instead of reading
+#              as clean; --engine-log narrows the group to that one file on purpose. Logs are decoded as UTF-8
+#              (not the machine locale: on a GBK machine a non-ASCII byte before "Traceback" eats the T).
 #   windows    boot / up stamps; every client_start has its client_end; every client segment produced >= 1 load window;
 #              with --expect-segs, the segments run = the segments meant (catches a wrong profile)
 #   results    --results given (or --no-results); every segment's <label>_<seg>.json exists and parses; if it has request records
@@ -57,14 +60,26 @@ if b is not None: chk("files", "probe build", "BUILD_OK" in b)
 an = rd(os.path.join(a.out, "analyze.log")) or ""; chk("files", "analyze finished", re.search(r"^ok \d+ events", an, re.M), an.strip()[-120:])
 
 # engine log
-sl = [a.engine_log] if a.engine_log else glob.glob(os.path.join(a.out, "srv_*.log.gz")) + glob.glob(os.path.join(a.out, "srv_*.log"))
-txt = ""
-if sl:
-    f = sl[0]
-    txt = (gzip.open(f, "rt", errors="replace") if f.endswith(".gz") else open(f, errors="replace")).read()
-chk("engine", "engine log", bool(sl), sl[:1])
+# a TP run writes one srv_*.log per rank: one file cannot stand for the run, so read them all
+sl = [a.engine_log] if a.engine_log else sorted(set(
+    glob.glob(os.path.join(a.out, "srv_*.log.gz")) + glob.glob(os.path.join(a.out, "srv_*.log"))))
+txt, tbg, unread = "", [], []
+for f in sl:
+    try:
+        with (gzip.open(f, "rt", encoding="utf-8", errors="replace") if f.endswith(".gz")
+              else open(f, encoding="utf-8", errors="replace")) as fh:
+            t = fh.read()
+    except OSError:
+        t = ""
+        unread.append(os.path.basename(f))
+    txt += t
+    if "Traceback" in t:
+        tbg.append(os.path.basename(f))
+chk("engine", "engine log", sl and not unread,
+    f"{len(sl)} logs {[os.path.basename(f) for f in sl][:6]}" + (f", unreadable {unread}" if unread else ""))
 chk("engine", "ready line", a.ready_pattern in txt, a.ready_pattern)
-chk("engine", "0 Traceback", txt.count("Traceback") == 0, f"{txt.count('Traceback')} Traceback")
+ntb = txt.count("Traceback")
+chk("engine", "0 Traceback", not tbg, f"{ntb} Traceback in {tbg}" if tbg else f"0 Traceback in {len(sl)} logs")
 
 # windows
 T = {"boot": None, "up": None}; cs, ce, win = {}, {}, {}
