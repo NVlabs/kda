@@ -5,6 +5,8 @@
 # optional host process poll (ps.log) and list every compile / load / capture / allocation event. Everything at or after
 # "up" (engine fired up, its own warm-up done) is an inference-phase event and is listed one by one with its window,
 # kernel, ranks, duration and (for Triton) the specialization key and call site.
+# Grouping is per window: a kernel that compiles again in a later window is a separate row, so the cold-vs-warm
+# distinction the report is built to show cannot be folded away by the 5 s merge.
 # usage: jit_analyze.py --probe <JITPROBE_DIR> --phases phases.txt --out <dir> [--label L]
 # phases.txt (whitespace separated, epoch seconds from the driver script, time.time() clock):
 #   boot <t>            launch started
@@ -139,12 +141,12 @@ for c in sorted(bc):
 w(f"\nTriton kernels compiled in boot (distinct name+key): {len({(e['name'], e['extra'].get('key')) for e in tc})}; names: {len({e['name'] for e in tc})}")
 
 # post-up grouped
-w("\n## After up (inference phase): every event, grouped across ranks (same kind+name within 5 s)\n")
+w("\n## After up (inference phase): every event, grouped across ranks in the same window (same kind+name within 5 s)\n")
 groups = []
 for e in post:
     if e["kind"] not in INTEREST: continue
     if e["kind"] == "spawn_end": continue
-    key = (e["kind"], e["name"], e["extra"].get("key"), e["extra"].get("api"))
+    key = (e["phase"], e["kind"], e["name"], e["extra"].get("key"), e["extra"].get("api"))
     for g in groups[::-1][:200]:
         if g["key"] == key and e["t"] - g["t1"] < 5:
             g["n"] += 1; g["pids"].add(e["pid"]); g["t1"] = e["t"]; g["dmax"] = max(g["dmax"], e["dur_ms"]); g["dsum"] += e["dur_ms"]
