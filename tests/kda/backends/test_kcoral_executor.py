@@ -807,6 +807,7 @@ from kda.harness.sentinel import TRUSTED_TAG
 
 if args.prewarm:
     assert "BENCH_INPUT_SECRET" not in os.environ
+    assert (pathlib.Path.home() / ".cache/arch").read_text() == "sm_103a"
     time.sleep(2.5)  # longer than the whole evaluation may take
     cnt_path = pathlib.Path({str(prewarm_counter)!r})
     n = int(cnt_path.read_text()) if cnt_path.exists() else 0
@@ -814,7 +815,7 @@ if args.prewarm:
     cache_dir = pathlib.Path(os.environ["HOME"]) / ".cache/flashinfer"
     cache_dir.mkdir(parents=True, exist_ok=True)
     (cache_dir / "cubin.txt").write_text("prewarmed-cubin")
-    os.utime(cache_dir / "cubin.txt", (1e9, 1e9))
+    os.utime(cache_dir / "cubin.txt", ns=(10**18, 1_797_912_469_029_168_327))
     raise SystemExit(0)
 
 repo_root = pathlib.Path(os.environ["BENCH_REPO_ROOT"])
@@ -827,7 +828,7 @@ except PermissionError:
 
 ds_bytes = (repo_root / "datasets/demo-ds/shard.bin").read_bytes().decode()
 cubin_path = pathlib.Path(os.environ["HOME"]) / ".cache/flashinfer/cubin.txt"
-assert cubin_path.stat().st_mtime == 1e9  # ninja would rebuild otherwise
+assert cubin_path.stat().st_mtime_ns == 1_797_912_469_029_168_327  # Ninja checks ns
 cubin = cubin_path.read_text()
 # Candidate mutating its private HOME copy must not taint worker prewarm cache.
 cubin_path.write_text("mutated")
@@ -859,6 +860,20 @@ out.write_text(json.dumps(body) + "\\n")
 """
     executor = KcoralExecutor(URL, remote_datasets_dir=str(remote_datasets))
     judge = _judge(tmp_path, executor, eval_source, timeout_s=2)
+    (tmp_path / "tasks/demo/kcoral_prebuild.py").write_text(
+        """
+import os
+import sys
+from pathlib import Path
+
+assert "BENCH_INPUT_SECRET" not in os.environ
+assert os.environ["CUDA_VISIBLE_DEVICES"] == ""
+assert not os.access(__file__, os.W_OK)
+target = Path.home() / ".cache/arch"
+target.parent.mkdir(exist_ok=True)
+target.write_text(sys.argv[1])
+"""
+    )
     for submission in ("s1", "s2"):
         result, _ = judge(submission, f"CANDIDATE_{submission}\n")
         assert result.rows == [
@@ -1087,6 +1102,30 @@ def test_real_kcoral_engine_worker_timeout_keeps_output_and_prewarm_failure(
     assert res.timed_out is True
     assert "partial" in "".join(output)
     assert (work / "made.txt").read_text() == "x\n"
+
+    # An exhausted build budget must not launch the second (GPU) step.
+    task = tmp_path / "resources/task"
+    task.mkdir(parents=True)
+    (task / "kcoral_prebuild.py").write_text("import time; time.sleep(10)")
+    marker = tmp_path / "gpu-step"
+    result = asyncio.run(
+        executor.execute(
+            ExecRequest(
+                exec_id="build-timeout",
+                work_dir=work,
+                resources_dir=task.parent,
+                argv=(
+                    "python",
+                    "-c",
+                    f"open({str(marker)!r}, 'w').close()",
+                    "--prewarm",
+                ),
+                timeout_s=0.5,
+            )
+        )
+    )
+    assert result.timed_out and result.exit_code == 124
+    assert not marker.exists()
 
     # An evaluation whose prewarm fails never runs.
     (tmp_path / "datasets/demo-ds").mkdir(parents=True)

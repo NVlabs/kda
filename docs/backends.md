@@ -69,6 +69,16 @@ uv sync --extra kcoral
   request. Cancelling the client leaves a submitted request running until
   it finishes or times out.
 
+The MLSys mixture-of-experts task compiles FlashInfer on the CPU during
+prewarm. Set `--workers-per-gpu 2` on the server so another request can
+use the GPU while compilation runs.
+
+To opt in, include a judge-only `kcoral_prebuild.py` in the task. When the
+server reports a target architecture, KDA passes it as the script's only
+argument and hides CUDA devices. The GPU prewarm then uses the same cache
+and the remaining time budget. Keep code that requires a live GPU in the
+GPU step. Regular evaluations and development commands skip the script.
+
 ### Slurm
 
 Build the image for the compute nodes' CPU and GPU architectures.

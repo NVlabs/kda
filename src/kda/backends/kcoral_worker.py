@@ -31,6 +31,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -377,20 +378,71 @@ def _run_subprocess(
         return 124, True
 
 
+class CacheArchive(tarfile.TarFile):
+    """Keep Ninja's object timestamps exact across both cache transfers."""
+
+    def utime(self, tarinfo: tarfile.TarInfo, targetpath: str) -> None:
+        raw = tarinfo.pax_headers.get("KDA.mtime_ns")
+        if not tarinfo.isreg() or tarinfo.mtime is None or raw is None:
+            return super().utime(tarinfo, targetpath)
+        try:
+            ns = int(raw)
+            os.utime(targetpath, ns=(ns, ns), follow_symlinks=False)
+        except (ValueError, OverflowError, OSError) as exc:
+            raise tarfile.ExtractError("invalid cache timestamp") from exc
+
+
 def pack_caches(home: Path) -> bytes:
     """Archive the JIT caches with their mtimes: build systems compare those."""
+
+    # TarFile converts standard pax timestamps to floats on read, losing
+    # nanoseconds. Ninja treats newer object files as stale dependencies.
+    def preserve_time(info: tarfile.TarInfo) -> tarfile.TarInfo:
+        if info.isreg():
+            info.pax_headers["KDA.mtime_ns"] = str(
+                (home / info.name).stat().st_mtime_ns
+            )
+        return info
+
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz", compresslevel=1) as tar:
         for name in _PREWARM_CACHE_SUBDIRS:
             if (home / name).is_dir():
-                tar.add(home / name, arcname=name)
+                tar.add(home / name, arcname=name, filter=preserve_time)
     return archive.getvalue()
 
 
 def _seed_caches(archive: Path, home: Path) -> None:
     # The judge uploaded it and a trusted prewarm wrote it, so its links may stay.
-    with tarfile.open(archive) as tar:
+    with CacheArchive.open(archive) as tar:
         tar.extractall(home, filter="tar")
+
+
+def prebuild(arch: str, budget: float) -> float:
+    """Build trusted task dependencies without a GPU, sharing the prewarm budget."""
+    start = time.monotonic()
+    here = Path.cwd().resolve()
+    home = here / "work"
+    home.mkdir(exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not _SECRET_NAME.search(k)}
+    env.update(HOME=str(home), CUDA_VISIBLE_DEVICES="", USER="agent")
+    for key, rel in _JUDGE_CACHE_ENV:
+        env[key] = str(home / rel)
+    python = _resolve_worker_python(env)
+    resources = here / "resources"
+    script = resources / "task" / "kcoral_prebuild.py"
+    try:
+        _set_read_only(resources)
+        code, timed_out = _run_subprocess(
+            [python, "-I", "-B", str(script), arch], cwd=home, env=env, timeout_s=budget
+        )
+    finally:
+        _restore_writable(resources)
+    if timed_out:
+        return 0.0
+    if code:
+        raise RuntimeError(f"CPU prebuild failed with exit code {code}")
+    return max(0.0, budget - (time.monotonic() - start))
 
 
 def execute_sandbox(
@@ -416,6 +468,14 @@ def execute_sandbox(
     work.mkdir(exist_ok=True)
     outputs = (sandbox_root / "outputs").resolve()
     outputs.mkdir(exist_ok=True)
+
+    if timeout_s == 0:
+        return {
+            "returncode": 124,
+            "timed_out": True,
+            "executable": [],
+            "sandboxed": str(sandbox_root) == "/work",
+        }
 
     for rel in work_dirs:
         (work / rel).mkdir(parents=True, exist_ok=True)
