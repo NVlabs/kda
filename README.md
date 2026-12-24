@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://nvlabs.github.io/kda/"><img height="24" alt="Website" src="https://img.shields.io/badge/Website-26734D?style=flat&amp;logo=nvidia&amp;logoColor=white"></a>
-  <img height="24" alt="Tech Report (TBD)" src="https://img.shields.io/badge/Tech_Report-TBD-6B7280?style=flat&amp;logo=googledocs&amp;logoColor=white">
+  <a href="https://arxiv.org/abs/2612.38337"><img height="24" alt="KDA technical report on arXiv" src="https://img.shields.io/badge/Tech_Report-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>
   <a href="docs/README.md"><img height="24" alt="Docs" src="https://img.shields.io/badge/Docs-1966B5?style=flat&amp;logo=readthedocs&amp;logoColor=white"></a>
   <a href="examples/custom_task_example/README.md"><img height="24" alt="Demo" src="https://img.shields.io/badge/Demo-6544B5?style=flat&amp;logo=asciinema&amp;logoColor=white"></a>
   <a href="https://nvlabs.github.io/kda/blog/"><img height="24" alt="Blog" src="https://img.shields.io/badge/Blog-B55012?style=flat&amp;logo=rss&amp;logoColor=white"></a>
@@ -30,6 +30,7 @@ then launch the agent and benchmark its kernels on a GPU.
 
 ## News
 
+- 📄 **December 2026** · [KDA: Kernel Design Agents](https://arxiv.org/abs/2612.38337) is available on arXiv. [BibTeX](https://arxiv.org/bibtex/2612.38337)
 - 🏆 **December 2026** · [Our entry](https://github.com/DongyunZou/muse-spark-h200-serving#contest-results)
   won the **serving track** of the [Muse Spark Open Kernel Challenge](https://openkernelchallenge.dev/#leaderboard)
   with KDA kernels, reaching **4.42× the throughput of stock SGLang** on eight H200 GPUs.
