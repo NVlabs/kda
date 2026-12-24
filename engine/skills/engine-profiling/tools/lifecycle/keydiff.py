@@ -4,6 +4,9 @@
 # keydiff.py <probe dir> <t_up epoch> [<phases.txt>]: for every Triton compile after up, show which parameters differ
 # from the closest variant of the same kernel compiled before up (boot / warmup). Measurement only.
 # <probe dir> = JITPROBE_DIR with sitecustomize.py's py.*.log; <phases.txt> as in jit_analyze.py (window names for the output).
+# One block per (kernel, key) variant: ranks = the distinct ranks that compiled it, compiles = how many times it
+# was compiled after up, and windows = which load windows those compiles fell in (needs <phases.txt>), so a variant
+# that recompiles in a later pass cannot read as wider rank coverage.
 import ast, glob, json, sys
 d, up = sys.argv[1], float(sys.argv[2]) * 1e9
 win = []
@@ -38,8 +41,10 @@ for t, r in post:
     k = parse(r["key"])
     cands = [parse(b) for b in boot.get(r["name"], ())]
     cands = [c for c in cands if c is not None and len(c) == len(k)] if k else []
-    nranks = sum(1 for _, x in post if x["name"] == r["name"] and x["key"] == r["key"])
-    print(f"\n## {ph(t)}  {r['name']}  {r['dur'] / 1e6:.0f} ms  ranks={nranks}  boot variants={len(boot.get(r['name'], ()))}")
+    same = [x for _, x in post if x["name"] == r["name"] and x["key"] == r["key"]]
+    wins = ",".join(sorted({ph(x["t"]).split("+")[0] for x in same}))
+    print(f"\n## {ph(t)}  {r['name']}  {r['dur'] / 1e6:.0f} ms  ranks={len({x['pid'] for x in same})} "
+          f"compiles={len(same)} windows={wins}  boot variants={len(boot.get(r['name'], ()))}")
     print("   at:", " < ".join(r["stack"][:4]))
     if not cands:
         print("   no boot variant with the same arity -> first ever use in this process" if r["name"] not in boot else "   boot variants differ in arity / structure:")
