@@ -68,16 +68,11 @@ uv sync --extra kcoral
 - Set `--max-timeout-seconds` at least 120 seconds above the longest
   request. Cancelling the client leaves a submitted request running until
   it finishes or times out.
-
-The MLSys mixture-of-experts task compiles FlashInfer on the CPU during
-prewarm. Set `--workers-per-gpu 2` on the server so another request can
-use the GPU while compilation runs.
-
-To opt in, include a judge-only `kcoral_prebuild.py` in the task. When the
-server reports a target architecture, KDA passes it as the script's only
-argument and hides CUDA devices. The GPU prewarm then uses the same cache
-and the remaining time budget. Keep code that requires a live GPU in the
-GPU step. Regular evaluations and development commands skip the script.
+- Set `--workers-per-gpu 2` so another job can use the GPU during CPU
+  compilation. To enable this step during prewarm, add a judge-only
+  [`kcoral_prebuild.py`](../tasks/mlsys26/moe/kcoral_prebuild.py) to the task.
+  If the server reports a GPU architecture, KDA passes it to the script
+  with CUDA hidden. The CPU and GPU steps share the cache and timeout.
 
 ### Slurm
 
