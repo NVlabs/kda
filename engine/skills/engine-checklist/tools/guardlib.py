@@ -39,6 +39,11 @@ Typical use:
 
     sys.exit(run_checks(Tree(path=".../python/sglang")))
 
+Exit codes of run_checks: 0 = every check came back FIXED or N/A; 1 = any PRESENT or ERROR, including a check whose
+AST extraction failed (build_ns could not execute the real code, so its verdict proves nothing -- see the note above);
+2 = the tree itself could not be read (wrong directory or revision), which would otherwise print N/A for every check
+and exit 0.
+
 Limits: stand-ins are written against today's code. If a fix moves the guard to another module, the check may still read
 PRESENT (a missed fix); the positive control only protects against false FIXED. Look at the evidence line numbers.
 Protocol-level bugs (two barriers sharing a counter word, etc.) are better modelled explicitly: parse the protocol
@@ -53,12 +58,16 @@ import contextlib
 import importlib.abc
 import importlib.machinery
 import os
+import re
 import subprocess
 import sys
 import traceback
 import types
 
 FUTURE_ANN = __future__.annotations.compiler_flag
+# `git show` reports a path that is genuinely not in the rev with these two messages (both rc 128). Anything else --
+# invalid object name, cannot change to '...' -- means the tree was never read, which is a different verdict.
+ABSENT_MARKS = ("does not exist in", "exists on disk, but not in")
 # Integer constants of the tree under test that extracted code may import (a Rec stand-in would break arithmetic /
 # comparisons).
 KNOWN_CONSTS: dict = {}
@@ -81,6 +90,9 @@ class Tree:
         self.path, self.git = path, git
         self.label = label or (path if path else f"{git[0]}@{git[1]}")
         self._cache = {}
+        self.errors = []
+        if path is not None and not os.path.isdir(path):
+            self.errors.append(f"tree path is not a directory: {path}")
 
     def describe(self):
         return self.path if self.path else f"git {self.git[0]} @ {self.git[1]}"
@@ -96,8 +108,15 @@ class Tree:
                     txt = f.read()
         else:
             repo, rev, sub = (*self.git, "python/sglang")[:3]
-            r = subprocess.run(["git", "-C", repo, "show", f"{rev}:{sub}/{rel}"], capture_output=True, text=True)
-            txt = r.stdout if r.returncode == 0 else None
+            spec = f"{rev}:{sub}/{rel}"
+            r = subprocess.run(["git", "-C", repo, "show", spec], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+            txt = r.stdout
+            if r.returncode != 0:
+                txt = None
+                first = re.sub(r"^fatal: ", "", ((r.stderr or "").strip().splitlines() or [""])[0])
+                if not any(m in first for m in ABSENT_MARKS):
+                    self.errors.append(f"git show {spec}: {first or f'no stderr (rc {r.returncode})'}")
         self._cache[rel] = txt
         return txt
 
@@ -366,8 +385,9 @@ def check(cid, source, description, expected):
 
 
 def run_checks(tree, only=None, seed=0):
-    """Run registered checks; print one line each; return exit code 1 if any PRESENT / ERROR."""
+    """Run registered checks; print one line each; 1 if any PRESENT / ERROR, 2 if the tree could not be read."""
     bad = 0
+    seen = len(FAILED)
     for c in CHECKS:
         if only and c["id"] not in only:
             continue
@@ -380,8 +400,15 @@ def run_checks(tree, only=None, seed=0):
             res, ev = c["fn"](tree)
         except Exception as e:  # noqa: BLE001
             res, ev = "ERROR", f"{type(e).__name__}: {e} | {traceback.format_exc(limit=2).splitlines()[-1]}"
+        if len(FAILED) > seen and res not in ("ERROR", "PRESENT"):
+            res = "ERROR"
+            ev = "extraction failed, the real code never ran: " + " | ".join(FAILED[seen:])
+        seen = len(FAILED)
         bad += res in ("PRESENT", "ERROR")
         print(f"[{res:7s}] {c['id']:14s} {c['description']}  (expect: {c['expected']})  -- {ev}")
     if FAILED:
         print("extraction failures:", *FAILED, sep="\n  ")
-    return 1 if bad else 0
+    errs = getattr(tree, "errors", None)
+    if errs:
+        print("tree read errors (nothing was read, so N/A is not evidence):", *errs[:8], sep="\n  ")
+    return 1 if bad else (2 if errs else 0)
