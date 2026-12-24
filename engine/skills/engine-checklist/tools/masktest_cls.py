@@ -18,7 +18,8 @@ A mask leak (a node attends to a non-ancestor) shows as classes 1 / 2 / 3 changi
 forwards; batch-composition numerics move every class alike, so never test against "bitwise unchanged". The paired test
 per forward compares mean |d| over class-1 (and 1 + 2, and 3) nodes against class-0 nodes of the same forward; forwards
 without an unperturbed row (R == 1, or every row perturbed) cannot be paired and are skipped.
-Expected for a correct mask: paired differences ~0 within a few standard errors ("no leak detected on these samples"); class 4 changes
+Expected for a correct mask: paired differences ~0 within a few standard errors (the sample standard error; a single
+paired forward has none, so its line reads "std err n/a" rather than 0.00000) ("no leak detected on these samples"); class 4 changes
 (that only shows the perturbation took effect). To show the test CAN detect a leak, also run a deliberately broken mask
 (one wrong attention edge) and check it is flagged.
 Prints a report and applies no threshold. Exit code 2 if the input has no records with "cls".
@@ -85,5 +86,9 @@ for r in rs:
         pairs3.append(st.mean(by[3]) - st.mean(by[0]))
 for name, ps in (("v - other request", pairs1), ("(v + ancestors) - other request", pairs12), ("other non-desc - other request", pairs3)):
     if ps:
-        m = st.mean(ps); sem = st.pstdev(ps) / len(ps) ** 0.5
-        print(f"paired mean|d| {name:34}: {m:+.5f} (std err {sem:.5f}, n {len(ps)}, positive {sum(p > 0 for p in ps)})")
+        m = st.mean(ps)
+        # The docstring's verdict is "within a few standard errors", so this number is read as a confidence. pstdev
+        # understates it (by 29% at n 2), and with a single forward it is exactly 0.0 -- report n/a instead.
+        sem = st.stdev(ps) / len(ps) ** 0.5 if len(ps) > 1 else None
+        sem_s = "n/a   " if sem is None else f"{sem:.5f}"
+        print(f"paired mean|d| {name:34}: {m:+.5f} (std err {sem_s}, n {len(ps)}, positive {sum(p > 0 for p in ps)})")
