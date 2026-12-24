@@ -12,7 +12,7 @@
   compare A.json B.json       per-position KL(A || B), TV bounds, top-1 agreement; mean / p50 / p99 / max
                                                   and the worst positions with A's top-2 gap (near-ties).
   paired  REF.json X.json Y.json                  position-wise paired KL(REF||Y) - KL(REF||X): sign balance, median |delta|,
-                                                  share of the total from the top-10 positions, per-sequence contribution.
+                                                  the share of |delta| held by the top-10 positions, per-sequence contribution.
                                                   Balanced signs with the total concentrated in a few positions suggest
                                                   trajectory noise; confirm with the FP64 bench per shape and layer.
   align   S.json seqs.json                        self-check of the row alignment: decode row j's top-1 vs recorded output
@@ -212,6 +212,7 @@ def paired(a):
         total += len(common)
         d = [(key, ky[key] - kx[key]) for key in common]
         tot = sum(v for _, v in d)
+        mag = sum(abs(v) for _, v in d)  # the share is of the magnitude, not of the (canceling) signed total
         nz = [v for _, v in d if v != 0]
         top = sorted(d, key=lambda kv: -abs(kv[1]))[:10]
         by_seq = defaultdict(float)
@@ -220,7 +221,7 @@ def paired(a):
         worst_seq = max(by_seq.items(), key=lambda kv: abs(kv[1]))
         print(f"[paired] {region}: positions={len(d)} sum(Y-X)={tot:+.3e} changed={len(nz)} "
               f"(+{sum(v > 0 for v in nz)} / -{sum(v < 0 for v in nz)}) median|d|={st.median(abs(v) for v in nz) if nz else 0:.2e} "
-              f"top10 share={f'{sum(v for _, v in top) / tot:.0%}' if tot else 'n/a'} "
+              f"top10 share of |d|={f'{sum(abs(v) for _, v in top) / mag:.0%}' if mag else 'n/a'} "
               f"largest sequence {worst_seq[0]} {worst_seq[1]:+.3e}")
     if total == 0:
         bad("no common positions")
