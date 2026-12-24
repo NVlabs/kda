@@ -8,7 +8,7 @@ When to read this file: you are about to run or adapt one of these tools; it say
 - Exit codes:
   - `kl_check.py` compare / paired / align / agree / xtf print reports and apply no threshold; they exit 2 when input is empty or the two sides' sequences do not match.
   - `diffbench.py cmp` exits 1 when something is flagged or an item is missing (2 on empty / unreadable input).
-  - `tree_audit.py` and `guardlib.run_checks` exit 1 when any check fails (`tree_audit.py` also when there are no rows).
+  - `tree_audit.py` and `guardlib.run_checks` exit 1 when any check fails (`tree_audit.py` also when there are no rows). `guardlib.run_checks` exits 2 when the tree itself could not be read (a wrong directory or revision, or a `git show` whose output is not decodable in the current locale), because every check would then read `N/A` and the run would look clean.
   - `masktest_cls.py` prints a report and applies no threshold; it exits 2 when the input has no records with `cls`.
   - To use any of them as a pass / fail check, assert the key set, sample count, position count and thresholds yourself on top, and verify the exit code with broken inputs (SKILL.md 2.1).
 
