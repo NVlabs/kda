@@ -20,3 +20,6 @@ timeout_s = 1800
 [size_policy]
 axis = "seq_len"
 large_min = 512
+
+[workspace]
+judge_only = ["kcoral_prebuild.py"]

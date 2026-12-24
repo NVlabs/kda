@@ -601,7 +601,8 @@
    "large_min": 512
   },
   "judge_only_files": [
-   "TASK.md"
+   "TASK.md",
+   "kcoral_prebuild.py"
   ],
   "full": [
    {

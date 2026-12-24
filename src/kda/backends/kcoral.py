@@ -164,7 +164,7 @@ def _unpack_caches(artifacts: Any, home: Path) -> None:
     # The server is not trusted with this host: nothing may reach outside ``home``.
     try:
         archive = _read_artifact_bytes(artifacts.files[kcoral_worker.CACHES_FILE])
-        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        with kcoral_worker.CacheArchive.open(fileobj=io.BytesIO(archive)) as tar:
             tar.extractall(home, filter="data")
     except (AttributeError, KeyError, OSError, tarfile.TarError) as exc:
         raise ExecutorError(f"KCoral returned unusable caches: {exc}") from exc
@@ -288,6 +288,7 @@ def _build_program(
     argv: list[str],
     env: dict[str, str],
     return_caches: bool,
+    arch: str | None = None,
 ) -> Any:
     program = _new_program()
     if upload.caches is not None:
@@ -300,6 +301,10 @@ def _build_program(
     worker_source = Path(kcoral_worker.__file__).read_text(encoding="utf-8")
     module = program.upload(kind="module", source=worker_source)
     runner = program.get_function(module=module, name="execute_sandbox")
+    timeout = float(request.timeout_s)
+    if return_caches and arch and "task/kcoral_prebuild.py" in upload.resource_files:
+        build = program.get_function(module=module, name="prebuild", cpu_only=True)
+        timeout = program.run(fn=build, args=[arch, timeout])
     outcome = program.run(
         fn=runner,
         args=[
@@ -314,7 +319,7 @@ def _build_program(
             upload.resource_dirs,
             request.prepend_pythonpath,
             upload.dataset_binding,
-            float(request.timeout_s),
+            timeout,
             request.collect_artifacts,
             list(request.artifact_glob),
             return_caches,
@@ -502,7 +507,8 @@ class KcoralExecutor:
         if self._slots.locked():
             self._report(hooks, "WAITING", "waiting for an earlier KCoral request")
         async with self._slots:
-            return await self._run(request, hooks, server)
+            target = health.get("target") or {}
+            return await self._run(request, hooks, server, target.get("arch"))
 
     @staticmethod
     def _report(
@@ -514,7 +520,7 @@ class KcoralExecutor:
         )
 
     async def _run(
-        self, request: ExecRequest, hooks: ExecHooks, server: str
+        self, request: ExecRequest, hooks: ExecHooks, server: str, arch: str | None
     ) -> ExecResult:
         if server == self._unsandboxed:  # found out while this request waited
             raise ExecutorError(_UNSANDBOXED)
@@ -552,7 +558,7 @@ class KcoralExecutor:
                 request, remote_datasets_dir=self._remote_datasets_dir
             )
             program = _build_program(
-                request, upload, argv=argv, env=env, return_caches=prewarms
+                request, upload, argv=argv, env=env, return_caches=prewarms, arch=arch
             )
             return upload, program
 
