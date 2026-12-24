@@ -18,7 +18,7 @@ const achievements = [
     metric: '4.42×',
     metricLabel: 'Throughput vs. stock SGLang',
     title: 'Muse Spark Open Kernel Challenge',
-    benchmark: 'Our team won the serving track with KDA kernels on eight NVIDIA H200 GPUs. The 4.42× result is the median of three runs on held-out data.',
+    benchmark: 'Our team won the serving track with KDA kernels on eight NVIDIA H200 GPUs. The 4.42× result is the median of the organizers’ three runs on held-out data.',
     links: [
       { label: 'Official standings', href: 'https://openkernelchallenge.dev/leaderboard' },
       { label: 'Winning solution', href: 'https://github.com/DongyunZou/muse-spark-h200-serving#contest-results' },
@@ -51,7 +51,7 @@ const achievements = [
     project: 'FLASHINFER',
     status: 'BENCHMARK',
     metric: '3/3',
-    metricLabel: 'FlashInfer tracks',
+    metricLabel: 'Tracks with lower latency',
     title: 'KDA 0.5 vs. human winners',
     benchmark: 'In follow-up tests on NVIDIA B200, KDA 0.5 outperformed the winning human submissions in MoE, DSA and GDN.',
     links: [
