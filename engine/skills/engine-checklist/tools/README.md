@@ -19,7 +19,7 @@ When to read this file: you are about to run or adapt one of these tools; it say
 | `diffbench.py` | Fixed-input differential bench: teacher forcing at boundary lengths, noise floor from a different batching, free-run with / without logprobs, max_tokens, logprob options, mixed sampling parameters, greedy fast-path invariants | aiohttp, transformers | §3.4, §7.3 |
 | `masktest_cls.py` | Analysis side of the descendant perturbation test: compares per node class, paired within the same forward | Pure Python | §7.1 |
 | `tree_audit.py` | Offline audit of tree-verify invariants and commits | Pure Python | §7.2 |
-| `precbench_metrics.py` | Metrics for the three-way bench (relL2 / max_rowrms / off_nearest / gt1ulp), bitwise hash, PASS / FLAG / FAIL per kernel family | torch (`verdict` is pure Python) | §6 |
+| `precbench_metrics.py` | Metrics for the three-way bench (relL2 / max_rowrms / off_nearest / gt1ulp), bitwise hash, PASS / FLAG / FAIL / NO DATA per kernel family | torch (`verdict` is pure Python) | §6 |
 | `guardlib.py` | CPU tests for fast-path guards: AST function extraction, stand-in modules, positive control, check registry | Pure Python (also mocks `torch.cuda` when torch is present) | §10.3 |
 | `kernel_canary.py` | Sentinel / canary / graph-replay / numeric unit tests for kernels that write M rows, with a shape sweep | torch + GPU | §8 |
 | `collective_inj_test.py` | Element-wise check of a custom all-reduce under single-rank delay injection (harness only; injection requires editing the kernel) | torch.distributed + multiple GPUs | §9.1 |
@@ -77,7 +77,7 @@ Both are analysis-only; **you write the measurement patch yourself**:
 - tree_audit has two generic checks only (tree self-consistency, commit == greedy walk); input is JSONL, so torch is not needed.
 
 ## precbench_metrics.py
-- Metrics and verdict follow the three-way bench spec (PASS / FAIL thresholds in the file header; they were screening values for one set of kernel families, re-derive them for yours). `make_case` / `verdict` / `bitwise_equal` (compares bytes: `torch.equal` treats +0 and −0 as equal). `make_case(family, shape, change, baseline, ...)` takes the changed path's summary first and the baseline path's second; result keys `change` / `baseline` / `bitwise_equal_to_baseline`.
+- Metrics and verdict follow the three-way bench spec (PASS / FAIL thresholds in the file header; they were screening values for one set of kernel families, re-derive them for yours). Only cases whose summaries both report `n` > 0 enter the pool: an unrun path has `relL2` 0.0, which would otherwise pull the ratios down, and a family with nothing measured reports `NO DATA` (`n_no_data` counts the dropped cases). `make_case` / `verdict` / `bitwise_equal` (compares bytes: `torch.equal` treats +0 and −0 as equal). `make_case(family, shape, change, baseline, ...)` takes the changed path's summary first and the baseline path's second; result keys `change` / `baseline` / `bitwise_equal_to_baseline`.
 - Use this FP64 diagnostic on tractable cases. For large workloads, follow the [task's reference policy](../../kernel-task-contract/reference/precision-contract.md#2-reference). Supply the reference and the actual baseline call for the diagnostic.
   - compute the reference in float64 with the baseline module semantics, keeping rounding points such as fp8 KV and exact NVFP4 dequantization, and the module output in float64 before its final cast;
   - the baseline path must call the library kernel the baseline **actually** dispatches to at that shape;
