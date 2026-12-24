@@ -9,8 +9,7 @@ const REPOSITORY_URL = 'https://github.com/NVlabs/kda';
 const SUBMISSION_GUIDE_URL = 'https://github.com/NVlabs/kda/tree/wishlist#submit';
 const FLASHINFER_TRACE_URL =
   'https://bench.flashinfer.ai/docs/flashinfer-trace';
-const TECH_REPORT_URL =
-  'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest/blob/main/docs/HAN_Lab_Kernel_Mafia_Technical_Report.pdf';
+const TECH_REPORT_URL = 'https://arxiv.org/abs/2612.38337';
 const CONTEST_SOLUTIONS_URL =
   'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution';
 const KDA_01_CONTEST_SOLUTIONS_URL =
