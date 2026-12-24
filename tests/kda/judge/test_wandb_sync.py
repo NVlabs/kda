@@ -329,3 +329,77 @@ def test_a_failed_upload_is_retried_on_the_next_pass(tmp_path, monkeypatch, caps
     assert calls == [["s1"], ["s1"]]
     assert wandb_sync.main(argv) == 0
     assert len(calls) == 2
+
+
+def _write_ledger(tmp_path, rows):
+    ledger = tmp_path / "ledger.csv"
+    ledger.write_text(
+        ",".join(rows[0]) + "\n" + "\n".join(",".join(r.values()) for r in rows) + "\n"
+    )
+    return ledger
+
+
+def test_a_cell_without_a_label_does_not_stop_the_other_cells(
+    tmp_path, monkeypatch, capsys
+):
+    """A --store cell whose cell.env is gone is one cell, not the whole experiment."""
+    _stage_cell(tmp_path)
+    rows = [
+        _row("2026-08-28T02:30:00Z", "s1", True, 0.5),
+        _row("2026-08-28T03:30:00Z", "s2", True, 0.7, cell="c9"),
+    ]
+    ledger = _write_ledger(tmp_path, rows)
+    synced = []
+    monkeypatch.setattr(
+        wandb_sync, "_log_cell", lambda cell, label, points, **_: synced.append(cell)
+    )
+    argv = ["--ledger", str(ledger), "--cells-root", str(tmp_path), "--once"]
+    assert wandb_sync.main(argv) == 0
+    assert synced == [CELL]
+    assert "skipped, no cell label" in capsys.readouterr().out
+    # Its index never advanced, so it is still owed once the label resolves.
+    assert json.loads((tmp_path / "wandb-sync-state.json").read_text()) == {CELL: 1}
+
+    store = tmp_path / "store" / "c9"
+    store.mkdir(parents=True)
+    (store / "cell.env").write_text("LABEL=moe__f__a__1\n")
+    (tmp_path / ".judge" / "cells").mkdir(parents=True)
+    (tmp_path / ".judge" / "cells" / "c9").symlink_to(store)
+    assert wandb_sync.main(argv) == 0
+    assert synced == [CELL, "c9"]
+
+
+def test_a_torn_state_file_resyncs_instead_of_failing(tmp_path, monkeypatch, capsys):
+    _stage_cell(tmp_path)
+    ledger = _write_ledger(tmp_path, [_row("2026-08-28T02:30:00Z", "s1", True, 0.5)])
+    state_path = tmp_path / "wandb-sync-state.json"
+    state_path.write_text('{"' + CELL + '": 1')  # a kill landed mid-write
+    synced = []
+    monkeypatch.setattr(
+        wandb_sync, "_log_cell", lambda cell, label, points, **_: synced.append(cell)
+    )
+    argv = ["--ledger", str(ledger), "--cells-root", str(tmp_path), "--once"]
+    assert wandb_sync.main(argv) == 0
+    assert "unreadable sync state" in capsys.readouterr().out
+    assert synced == [CELL]
+    assert json.loads(state_path.read_text()) == {CELL: 1}
+
+
+def test_the_state_write_replaces_the_file_in_one_step(tmp_path, monkeypatch):
+    _stage_cell(tmp_path)
+    ledger = _write_ledger(tmp_path, [_row("2026-08-28T02:30:00Z", "s1", True, 0.5)])
+    state_path = tmp_path / "wandb-sync-state.json"
+    state_path.write_text('{"keep_me": 7}\n')
+    monkeypatch.setattr(wandb_sync, "_log_cell", lambda *_, **__: None)
+
+    def interrupted(src, dst):
+        Path(src).unlink()
+        raise OSError("killed between the write and the rename")
+
+    monkeypatch.setattr(wandb_sync.os, "replace", interrupted)
+    with pytest.raises(OSError, match="killed between"):
+        wandb_sync.main(
+            ["--ledger", str(ledger), "--cells-root", str(tmp_path), "--once"]
+        )
+    assert json.loads(state_path.read_text()) == {"keep_me": 7}
+    assert not list(tmp_path.glob(".wandb-sync-state.json*"))

@@ -312,7 +312,14 @@ def collect_new_points(
         seen = state.get(cell, 0)
         if len(cell_rows) <= seen:
             continue
-        cell_dir = cells_root / Path(*cell_label(cells_root, cell).split("__"))
+        try:
+            label = cell_label(cells_root, cell)
+        except (OSError, ValueError) as exc:
+            # One cell whose --store label is gone must not cost the experiment its
+            # other curves: leave its index alone so the next pass retries it.
+            print(f"[wandb-sync] {cell}: skipped, no cell label: {exc!r}", flush=True)
+            continue
+        cell_dir = cells_root / Path(*label.split("__"))
         events = read_usage_events(cell_dir) if cell_dir.is_dir() else []
         paused = read_paused(cell_dir)
         fresh = [
@@ -441,7 +448,20 @@ def _load_env_file(path: Path, environ: MutableMapping[str, str]) -> None:
 def _load_state(path: Path) -> dict[str, int]:
     if not path.exists():
         return {}
-    return {str(k): int(v) for k, v in json.loads(path.read_text()).items()}
+    try:
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        return {str(k): int(v) for k, v in entries.items()}
+    except (OSError, ValueError) as exc:
+        # A lost state file costs a re-sync; refusing to start would stop the curves forever.
+        print(f"[wandb-sync] {path}: unreadable sync state ({exc!r}), starting over", flush=True)
+        return {}
+
+
+def _write_state(path: Path, state: dict[str, int]) -> None:
+    """Replace the state file in one step, as the judge writes its own JSON state."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -483,9 +503,9 @@ def main(argv: list[str] | None = None) -> int:
         failed = False
         updates = collect_new_points(read_ledger(args.ledger), cells_root, state)
         for cell, points in updates.items():
-            label = cell_label(cells_root, cell)
-            cell_dir = cells_root.joinpath(*label.split("__"))
             try:
+                label = cell_label(cells_root, cell)
+                cell_dir = cells_root.joinpath(*label.split("__"))
                 _log_cell(
                     cell,
                     label,
@@ -512,7 +532,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"speedup {last.speedup:.4f} (best {last.best_speedup:.4f})",
                 flush=True,
             )
-        state_path.write_text(json.dumps(state, indent=2, sort_keys=True))
+        _write_state(state_path, state)
         if args.once:
             return 1 if failed else 0
         time.sleep(args.interval)
