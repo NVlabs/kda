@@ -25,6 +25,9 @@ Groups:
 
 cmp: per item, status / finish reason, input-logprob KL (coarse tail-bucket KL, a lower bound), output KL over the common
 prefix, id agreement, invariants. Flags an item when its max KL exceeds the noise floor's max (or --flag-floor).
+An incomparable payload is a difference too: when both sides answered 200, an item whose input-logprob rows are
+missing, truncated or empty, or whose output logprobs appear on one side only, is flagged (in_top / out_top)
+instead of printing no KL and exiting 0.
 For a flagged single position: check the reference's top-2 gap (near-tie) and per-TP-vocab-shard logprob bias before
 calling it a bug (reference/lossless-validation.md §3.4).
 cmp exit code: 0 = no flagged and no missing items; 1 = something flagged or an item of REF is missing in OTHER (or
@@ -288,15 +291,30 @@ def tf_stats(r, o):
             "top1_agree": sum(t1) / len(t1)}
 
 
+def _load(path, what):
+    """Run file as an object. The docstring promises exit 2 for unreadable input, which a bare json.load(open(...))
+    cannot deliver: an OSError or a JSONDecodeError escapes as a traceback and exit 1."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            js = json.load(f)
+    except (OSError, ValueError) as exc:
+        print(f"[cmp] ERROR unreadable {what} {path}: {type(exc).__name__}: {exc}")
+        sys.exit(2)
+    if not isinstance(js, dict):
+        print(f"[cmp] ERROR {what} {path} is not a run object")
+        sys.exit(2)
+    return js
+
+
 def cmp(a):
-    R, O = json.load(open(a.ref)), json.load(open(a.other))
+    R, O = _load(a.ref, "ref"), _load(a.other, "other")
     items = [k for k in R if not k.startswith("_") and not k.startswith("health")]
     if not items:
         print(f"[cmp] ERROR no items in {a.ref}")
         sys.exit(2)
     n_flag = n_missing = 0
     extra = [k for k in O if not k.startswith("_") and not k.startswith("health") and k not in R]
-    N = json.load(open(a.noise)) if a.noise else None
+    N = _load(a.noise, "noise") if a.noise else None
     noise = []
     if N:
         for k in R:
@@ -327,13 +345,20 @@ def cmp(a):
         if isinstance(fr, dict) and isinstance(fo, dict) and fr.get("type") != fo.get("type"):
             flag.append(f"finish {fr.get('type')}/{fo.get('type')}")
         line = f"{k:24s} st {r.get('status')}/{o.get('status')}"
+        ok200 = r.get("status") == o.get("status") == 200
+        ia, ib = r.get("in_top") or [], o.get("in_top") or []
         st = tf_stats(r, o)
         if st:
             d = st["top1_dlp_max"]
-            line += (f" inKL[{st['n']}] mean {st['mean']:.2e} max {st['max']:.2e} top1 {st['top1_agree']:.2f}"
+            line += (f" inKL[{st['n']}/{len(ia)}] mean {st['mean']:.2e} max {st['max']:.2e} top1 {st['top1_agree']:.2f}"
                      f" |dlp1| {'-' if d is None else f'{d:.2e}'} (top1 absent in other's top-K: {st['top1_absent']})")
             if st["max"] > lim:
                 flag.append("inKL")
+            if ok200 and (len(ia) != len(ib) or st["n"] < len(ia)):
+                flag.append(f"in_top ref {len(ia)} rows / other {len(ib)}, {st['n']} comparable")
+        elif ok200 and (ia or ib):
+            line += f" inKL none (ref {len(ia)} rows / other {len(ib)})"
+            flag.append(f"in_top ref {len(ia)} rows / other {len(ib)}, none comparable")
         ra, oa = r.get("out_top"), o.get("out_top")
         ri, oi = r.get("out_ids") or [], o.get("out_ids") or []
         n = 0
@@ -345,6 +370,8 @@ def cmp(a):
                 line += f" outKL[{len(ks)}] mean {sum(ks) / len(ks):.2e} max {max(ks):.2e}"
                 if max(ks) > max(lim, 0.5):
                     flag.append("outKL")
+        elif ok200 and bool(ra) != bool(oa):
+            flag.append(f"out_top ref {len(ra or [])} rows / other {len(oa or [])}")
         if ri or oi:
             line += f" ids {n}/{min(len(ri), len(oi))} len {len(ri)}/{len(oi)}"
         if "choices" in r or "choices" in o:

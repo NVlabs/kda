@@ -68,7 +68,7 @@ python3 -I diffbench.py cmp base.json new.json --noise base.json   # base.json's
 ```
 - The corpus directory must be byte-identical on every machine (e.g. a source tree at a fixed commit), so inputs are exactly the same.
 - Before calling something an outlier, look at the reference's top-2 gap. To rule out a systematic bias by TP vocabulary shard, group the `in_top` token ids by `id // (vocab / tp)` and compute the median and mean Δlogprob per group (not implemented as a subcommand).
-- Design notes: `bounds()` builds the boundary-length table from the arguments (powers of two ±1, chunk and window ±1, the region near the limit where verify overruns); KL is `kllib.kl_tail`; when a token is missing from the other side's top-K, |Δlp1| is only counted, never recorded as −99 (that once produced a fake |Δlp| = 96 outlier).
+- Design notes: `bounds()` builds the boundary-length table from the arguments (powers of two ±1, chunk and window ±1, the region near the limit where verify overruns); KL is `kllib.kl_tail`; when a token is missing from the other side's top-K, |Δlp1| is only counted, never recorded as −99 (that once produced a fake |Δlp| = 96 outlier); `cmp` also flags an item whose logprob payload cannot be compared while both sides answered 200 (rows missing, truncated or empty), because such a run would otherwise print no KL and exit 0.
 
 ## masktest_cls.py / tree_audit.py (speculative decoding)
 Both are analysis-only; **you write the measurement patch yourself**:
