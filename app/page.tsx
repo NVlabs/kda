@@ -10,146 +10,53 @@ const SUBMISSION_GUIDE_URL = 'https://github.com/NVlabs/kda/tree/wishlist#submit
 const FLASHINFER_TRACE_URL =
   'https://bench.flashinfer.ai/docs/flashinfer-trace';
 const TECH_REPORT_URL = 'https://arxiv.org/abs/2612.38337';
-const CONTEST_SOLUTIONS_URL =
-  'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution';
-const KDA_01_CONTEST_SOLUTIONS_URL =
-  'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution/tree/afef448b7d22f3d20128e87ab9afe3e565cb5812';
 
 const achievements = [
   {
-    metric: '1.39×',
-    metricLabel: 'peak vs. human SOTA',
-    title: 'KDA-0.5 surpassed human SOTA',
-    benchmark: 'MLSys’26 FlashInfer Kernel Contest · B300 · MoE 2.25× · DSA 29.95× · GDN 6.10×',
-    id: 'kda-1.5-flashinfer-contest',
-    project: 'FLASHINFER CONTEST',
-    status: 'SOTA',
-    linkLabel: 'Contest solution repo',
-    href: CONTEST_SOLUTIONS_URL,
+    project: 'MUSE SPARK OKC',
+    status: '1ST PLACE',
+    metric: '4.42×',
+    metricLabel: 'Throughput vs. stock SGLang',
+    title: 'Muse Spark Open Kernel Challenge',
+    benchmark: 'Our team won the serving track with KDA kernels on eight NVIDIA H200 GPUs. The 4.42× result is the median of the organizers’ three runs on held-out data.',
+    links: [
+      { label: 'Official standings', href: 'https://openkernelchallenge.dev/leaderboard' },
+      { label: 'Winning solution', href: 'https://github.com/DongyunZou/muse-spark-h200-serving#contest-results' },
+    ],
   },
   {
+    project: 'MLSYS 2026',
+    status: 'CONTEST',
+    metric: 'Top 3',
+    metricLabel: 'All three Full-Agent tracks',
+    title: 'FlashInfer AI Kernel Generation Contest',
+    benchmark: 'HAN Lab Kernel Mafia used KDA 0.1 to place first in MoE, second in DSA and third in GDN.',
+    links: [
+      { label: 'Contest standings', href: 'https://mlsys26.flashinfer.ai/' },
+      { label: 'Contest solutions', href: 'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution/tree/afef448b7d22f3d20128e87ab9afe3e565cb5812' },
+    ],
+  },
+  {
+    project: 'SOL-BENCH',
+    status: '1ST PLACE',
     metric: '#1',
     metricLabel: 'SOLExec L1',
-    title: 'KDA boosts Databricks to rank #1 on SOL-Bench',
-    benchmark: 'L1 Single Operation track · score 0.7608 · previous best 0.7584',
-    id: 'solexec-l1',
-    project: 'SOLEXEC',
-    status: '1ST PLACE',
-    linkLabel: 'Announcement on X',
-    href: 'https://x.com/Yuchenj_UW/status/2072496816336290143',
+    title: 'Databricks on SOL-Bench',
+    benchmark: 'Databricks used KDA to score 0.7608 on the Single Operation track, beating the previous best of 0.7584.',
+    links: [
+      { label: 'Announcement on X', href: 'https://x.com/Yuchenj_UW/status/2072496816336290143' },
+    ],
   },
   {
-    metric: 'TOP3',
-    metricLabel: 'all contest tracks',
-    title: 'KDA-0.1 achieves TOP3 on every track',
-    benchmark: 'MLSys’26 FlashInfer Contest · B300 · MoE 0.67× · DSA 11.91× · GDN 1.16×',
-    id: 'kda-0.1-flashinfer-contest',
-    project: 'FLASHINFER CONTEST',
-    status: 'TOP 3',
-    linkLabel: 'MLSys26 FlashInfer Contest',
-    href: 'https://mlsys26.flashinfer.ai/',
-  },
-  {
-    metric: '6.1×',
-    metricLabel: 'balanced k-means',
-    title: 'Flash-KMeans',
-    benchmark: 'KDA speedup for the Wan 2.2 workload on B200',
-    id: 'flash-kmeans',
-    project: 'FLASH-KMEANS',
-    status: 'OPEN SOURCE',
-    linkLabel: 'Flash-KMeans #23',
-    href: 'https://github.com/svg-project/flash-kmeans/pull/23',
-  },
-  {
-    metric: '2.03×',
-    metricLabel: 'weighted B200 kernel group',
-    title: 'Cosmos3 causal Conv3D cat-pad',
-    benchmark: '10.621 → 5.240 ms weighted; model E2E +2.11%',
-    id: '29281',
-    project: 'SGLANG',
-    status: 'MERGED',
-    linkLabel: 'SGLang #29281',
-    href: 'https://github.com/sgl-project/sglang/pull/29281',
-  },
-  {
-    metric: '5.84×',
-    metricLabel: 'kernel geomean',
-    title: 'LTX-2.3 QKNorm + split-RoPE',
-    benchmark: 'B200 · 4.22–7.34× across 14 production shapes; E2E −9.16%',
-    id: '29708',
-    project: 'SGLANG',
-    status: 'MERGED',
-    linkLabel: 'SGLang #29708',
-    href: 'https://github.com/sgl-project/sglang/pull/29708',
-  },
-] as const;
-
-const moreImprovements = [
-  {
-    result: '1.21× selected GEMM',
-    operator: 'KDA NVFP4 GEMM for Qwen3.8 on SM120',
-    repoLabel: 'SGLang #36865',
-    href: 'https://github.com/sgl-project/sglang/pull/36865',
-  },
-  {
-    result: '+4.45% E2E throughput',
-    operator: 'Restore SM121 QSA correctness with Humanize + KDA',
-    repoLabel: 'SGLang #36845',
-    href: 'https://github.com/sgl-project/sglang/pull/36845',
-  },
-  {
-    result: '4.24–19.86% faster',
-    operator: 'Blackwell fused MHC half-MMA kernel',
-    repoLabel: 'TensorRT-LLM #16799',
-    href: 'https://github.com/NVIDIA/TensorRT-LLM/pull/16799',
-  },
-  {
-    result: '1.06× peak GEMM speedup',
-    operator: 'SM100 NVFP4 SVDQuant fused GEMM',
-    repoLabel: 'FlashInfer #3858',
-    href: 'https://github.com/flashinfer-ai/flashinfer/pull/3858',
-  },
-  {
-    result: '5.84× kernel geomean',
-    operator: 'LTX-2.3 QKNorm + split-RoPE CUDA fast path',
-    repoLabel: 'SGLang #29708',
-    href: 'https://github.com/sgl-project/sglang/pull/29708',
-  },
-  {
-    result: '1.032× model E2E',
-    operator: 'LTX-2 residual-gate CUDA fast path',
-    repoLabel: 'SGLang #29361',
-    href: 'https://github.com/sgl-project/sglang/pull/29361',
-  },
-  {
-    result: '2.03× weighted kernel group',
-    operator: 'Cosmos3 causal Conv3D cat-pad CUDA fast path',
-    repoLabel: 'SGLang #29281',
-    href: 'https://github.com/sgl-project/sglang/pull/29281',
-  },
-  {
-    result: '1.06× denoise speedup',
-    operator: 'Sana packed self- and cross-attention GEMMs',
-    repoLabel: 'SGLang #28393',
-    href: 'https://github.com/sgl-project/sglang/pull/28393',
-  },
-  {
-    result: '1.015× denoise speedup',
-    operator: 'FLUX fused FeedForward GELU up-projection',
-    repoLabel: 'SGLang #28166',
-    href: 'https://github.com/sgl-project/sglang/pull/28166',
-  },
-  {
-    result: '1.13× denoise speedup',
-    operator: 'Qwen-Image norm-scale-shift',
-    repoLabel: 'SGLang #27392',
-    href: 'https://github.com/sgl-project/sglang/pull/27392',
-  },
-  {
-    result: '1.06× chat throughput',
-    operator: 'Qwen3-Next FP8 MoE',
-    repoLabel: 'SGLang #26204',
-    href: 'https://github.com/sgl-project/sglang/pull/26204',
+    project: 'FLASHINFER',
+    status: 'BENCHMARK',
+    metric: '3/3',
+    metricLabel: 'Tracks with lower latency',
+    title: 'KDA 0.5 vs. human winners',
+    benchmark: 'In follow-up tests on NVIDIA B200, KDA 0.5 outperformed the winning human submissions in MoE, DSA and GDN.',
+    links: [
+      { label: 'Benchmark results', href: 'https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution#results' },
+    ],
   },
 ] as const;
 
@@ -373,21 +280,11 @@ export default function Home() {
       <RequestForm />
 
       <section className="section shell achievements-section" id="achievements">
-        <div className="achievements-intro">
-          <div>
-            <p className="section-label">SELECTED ACHIEVEMENTS</p>
-            <h2 className="achievements-title">Built by agents.<br /><span>Merged upstream.</span></h2>
-          </div>
-          <div className="achievements-copy">
-            <p>
-              KDA has already turned optimization targets into production contributions across LLM serving, image generation, and video workloads.
-            </p>
-          </div>
-        </div>
-
-        <div className="achievements-grid" aria-label="Selected KDA kernel achievements">
-          {achievements.map(({ metric, metricLabel, title, benchmark, id, project, status, linkLabel, href }, index) => (
-            <article className="achievement-card" key={id}>
+        <p className="section-label">SELECTED ACHIEVEMENTS</p>
+        <h2 className="achievements-title">Contests <span>and benchmarks</span></h2>
+        <div className="achievements-grid">
+          {achievements.map(({ metric, metricLabel, title, benchmark, project, status, links }, index) => (
+            <article className="achievement-card" key={title}>
               <div className="achievement-card-top">
                 <span>{String(index + 1).padStart(2, '0')} / {project}</span>
                 <span className="achievement-status"><i /> {status}</span>
@@ -401,33 +298,15 @@ export default function Home() {
                 <p>{benchmark}</p>
               </div>
               <div className="achievement-links">
-                <a className="achievement-link" href={href}>
-                  {linkLabel} <span aria-hidden="true">↗</span>
-                </a>
-                {id === 'kda-0.1-flashinfer-contest' && (
-                  <a className="achievement-link" href={KDA_01_CONTEST_SOLUTIONS_URL}>
-                    Contest Solutions <span aria-hidden="true">↗</span>
+                {links.map(({ label, href }) => (
+                  <a className="achievement-link" key={href} href={href}>
+                    {label} <span aria-hidden="true">↗</span>
                   </a>
-                )}
+                ))}
               </div>
             </article>
           ))}
         </div>
-
-        <div className="more-improvements" id="more-improvements">
-          <p className="more-improvements-label">More improvements</p>
-          <ul className="improvements-list" aria-label="More KDA improvements">
-            {moreImprovements.map(({ result, operator, repoLabel, href }) => (
-              <li className="improvement-line" key={repoLabel}>
-                <strong>{result}</strong> · {operator} · <a href={href}>{repoLabel} <span aria-hidden="true">↗</span></a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="achievements-note">
-          Results vary by hardware, model, and workload. See each linked pull request or repository for validation and reproduction details.
-        </p>
       </section>
 
       <section className="section shell faq-section" id="faq">
