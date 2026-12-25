@@ -96,3 +96,51 @@ def test_requested_device_selects_its_own_trace(tmp_path):
     res = run(snap, "--device", "1")
     assert res.returncode == 0, res.stderr[-400:]
     assert "trace events 1;" in res.stdout, res.stdout
+
+
+def _frames(tag):
+    return [{"filename": f"/venv/lib/python3.12/site-packages/sglang/srt/{tag}.py", "line": 10, "name": f"run_{tag}"}]
+
+
+def _a(addr, size, tag):
+    return {"action": "alloc", "addr": addr, "size": size, "frames": _frames(tag)}
+
+
+def _f(addr, size, tag):
+    return {"action": "free_completed", "addr": addr, "size": size, "frames": _frames(tag)}
+
+
+MIB = 2**20
+
+
+def test_live_at_peak_is_the_peak_set_not_the_end_of_the_window(tmp_path):
+    # Both allocations are freed before the window ends and a smaller one follows, so the grouped "live at
+    # peak" rows must come from the peak moment and must not contain the allocation made after it.
+    snap = snapshot(tmp_path, [[_a(0xA, 4 * MIB, "mem_cache"), _a(0xB, 4 * MIB, "model_runner"),
+                               _f(0xA, 4 * MIB, "mem_cache"), _f(0xB, 4 * MIB, "model_runner"),
+                               _a(0xC, 1 * MIB, "scratch")]])
+    res = run(snap)
+    assert res.returncode == 0, res.stderr[-400:]
+    assert "trace events 5; window peak of live allocations (since recording) 0.01 GiB" in res.stdout, res.stdout
+    assert "run_mem_cache" in res.stdout and "run_model_runner" in res.stdout, res.stdout
+    assert "run_scratch" not in res.stdout, res.stdout
+
+
+def test_reused_address_is_reported_with_its_size_at_the_peak(tmp_path):
+    # 0xA is allocated, freed and allocated again at a different size, all after the peak. A peak set rebuilt
+    # from a per-address map of the last record would print the 1 MiB allocation here instead of the 20 MiB one.
+    snap = snapshot(tmp_path, [[_a(0xA, 20 * MIB, "mem_cache"), _a(0xB, 20 * MIB, "model_runner"),
+                               _f(0xA, 20 * MIB, "mem_cache"), _a(0xA, 1 * MIB, "scratch")]])
+    res = run(snap)
+    assert res.returncode == 0, res.stderr[-400:]
+    assert "window peak of live allocations (since recording) 0.04 GiB" in res.stdout, res.stdout
+    assert "run_scratch" not in res.stdout, res.stdout
+    assert res.stdout.count("20.0 MiB") == 2, res.stdout
+
+
+def test_window_of_only_frees_has_a_zero_peak(tmp_path):
+    snap = snapshot(tmp_path, [[_f(0xA, 4 * MIB, "mem_cache"), _f(0xB, 4 * MIB, "model_runner")]])
+    res = run(snap)
+    assert res.returncode == 0, res.stderr[-400:]
+    assert "trace events 2; window peak of live allocations (since recording) 0.00 GiB" in res.stdout, res.stdout
+    assert "live at peak" not in res.stdout, res.stdout

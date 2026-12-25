@@ -74,19 +74,35 @@ def main():
         print(f"ERROR: no trace for device {dev}: the snapshot has {n} device trace(s)")
         sys.exit(2)
     tr = traces[dev]
-    live, cur, peak, peak_live, seg_sites = {}, 0, 0, None, collections.Counter()
-    for e in tr:
+    # The live set at the peak is rebuilt once from the recorded events instead of copied on every new peak:
+    # a trace whose live set only grows (graph capture, warmup) is a new peak at every event, so dict(live)
+    # made the pass O(n^2) on exactly the large windows this tool exists to read.
+    live, cur, peak, peak_at, seg_sites = {}, 0, 0, -1, collections.Counter()
+    alloc_rec = {}
+    for i, e in enumerate(tr):
         a = e.get("action")
         if a == "alloc":
-            live[e["addr"]] = (e["size"], site(e.get("frames", [])))
+            rec = (e["size"], site(e.get("frames", [])))
+            live[e["addr"]] = rec
+            alloc_rec[i] = rec
             cur += e["size"]
             if cur > peak:
-                peak, peak_live = cur, dict(live)
+                peak, peak_at = cur, i
         elif a in ("free_completed",):
             if e["addr"] in live:
                 cur -= live.pop(e["addr"])[0]
         elif a == "segment_alloc":
             seg_sites[site(e.get("frames", []))] += e["size"]
+    peak_live = None
+    if peak_at >= 0:
+        at_peak = {}
+        for i, e in enumerate(tr[:peak_at + 1]):
+            a = e.get("action")
+            if a == "alloc":
+                at_peak[e["addr"]] = alloc_rec[i]
+            elif a in ("free_completed",):
+                at_peak.pop(e["addr"], None)
+        peak_live = at_peak
     print(f"trace events {len(tr)}; window peak of live allocations (since recording) {peak / 2**30:.2f} GiB")
     if peak_live:
         g = collections.Counter()
