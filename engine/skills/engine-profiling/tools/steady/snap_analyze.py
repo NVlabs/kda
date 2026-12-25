@@ -33,9 +33,27 @@ def main():
     av = sys.argv[1:]
     opt = {k: av[av.index(k) + 1] for k in ("--pkg", "--device") if k in av}
     pos = [x for i, x in enumerate(av) if not x.startswith("--") and (i == 0 or av[i - 1] not in ("--pkg", "--device"))]
+    if not pos:
+        print(__doc__.strip())
+        sys.exit(2)
     PKG = opt.get("--pkg", PKG)
     dev = int(opt.get("--device", 0))
-    snap = pickle.load(open(pos[0], "rb"))
+    # engine-checklist/tools/README.md:8-13 documents the split: exit 1 when a check flags something, exit 2 for
+    # empty / unreadable / mismatched input, and the reader is asked to verify the code with broken inputs. A
+    # missing path, a truncated download and a non-snapshot pickle were tracebacks with exit 1, i.e.
+    # indistinguishable from a check that failed on its own merits.
+    try:
+        with open(pos[0], "rb") as fh:
+            snap = pickle.load(fh)
+    except OSError as exc:
+        print(f"ERROR: cannot read snapshot {pos[0]}: {exc}")
+        sys.exit(2)
+    except Exception as exc:
+        print(f"ERROR: {pos[0]} is not a memory snapshot pickle ({type(exc).__name__}: {exc})")
+        sys.exit(2)
+    if not isinstance(snap, dict):
+        print(f"ERROR: {pos[0]} unpickled to {type(snap).__name__}, not the snapshot dict")
+        sys.exit(2)
     top = int(pos[1]) if len(pos) > 1 else 12
     segs = snap.get("segments", [])
     by_pool = collections.Counter()
@@ -47,7 +65,15 @@ def main():
     for (pool, typ), b in by_pool.most_common(8):
         print(f"  pool {pool} {typ}: {b / 2**30:.2f} GiB")
     traces = snap.get("device_traces", [[]])
-    tr = traces[dev] if len(traces) > dev else []
+    # A device index the snapshot does not have used to fall through to an empty trace, so the report printed
+    # "trace events 0; window peak of live allocations 0.00 GiB" -- the same words a genuinely empty recording
+    # window produces. capture/kcap_read.py:34 names the same class of problem ("rank N not found (ranks: ...)")
+    # instead of returning a blank read.
+    if not isinstance(traces, list) or len(traces) <= dev:
+        n = len(traces) if isinstance(traces, list) else 0
+        print(f"ERROR: no trace for device {dev}: the snapshot has {n} device trace(s)")
+        sys.exit(2)
+    tr = traces[dev]
     live, cur, peak, peak_live, seg_sites = {}, 0, 0, None, collections.Counter()
     for e in tr:
         a = e.get("action")
