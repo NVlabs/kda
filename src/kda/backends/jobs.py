@@ -29,6 +29,7 @@ import csv
 import dataclasses
 import errno
 import fcntl
+import gc
 import io
 import json
 import os
@@ -982,6 +983,10 @@ class JobManager:
             st.exit_code = exit_code
             st.backend_error = backend_error
             st.state = state
+            # What a failed execution raised refers, through its frames, to all they held,
+            # such as the workspace a remote executor sent; often in a cycle.
+            entry.execution = None
+            gc.collect()
             entry.done_event.set()
             self._persist_meta(entry)
             self._record_telemetry(entry)

@@ -10,6 +10,7 @@ import json
 import math
 import os
 import threading
+import weakref
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from kda.backends.executor import (
     ExecHooks,
     ExecRequest,
     ExecResult,
+    ExecutorError,
     QueueUpdate,
 )
 from kda.backends.jobs import JobManager
@@ -134,6 +136,35 @@ def test_a_cancelled_job_whose_executor_fails_to_clean_up_is_cancelled(
         assert "the container would not go" in (status.note or "")
 
     _run(run())
+
+
+@pytest.mark.parametrize("cycle", [False, True])
+def test_a_failed_job_keeps_nothing_its_executor_held(cell: Path, cycle: bool) -> None:
+    class Workspace:
+        pass
+
+    held: list[weakref.ref[Workspace]] = []
+
+    async def job(_request: ExecRequest, _hooks: ExecHooks) -> ExecResult:
+        workspace = Workspace()
+        held.append(weakref.ref(workspace))
+        try:
+            raise ConnectionError
+        except ConnectionError as exc:
+            if cycle:
+                _error = exc  # its traceback refers to this frame
+            raise ExecutorError("lost") from exc
+
+    async def scenario() -> None:
+        manager = JobManager(_Executor(job), cell)
+        job_id = await _submit(manager)
+        await manager._jobs[job_id].done_event.wait()
+        status = manager.get_status(job_id)
+        assert status is not None and status.state == "failed"
+        assert held[0]() is None
+        await manager.aclose()
+
+    _run(scenario())
 
 
 def test_jobs_of_an_earlier_broker_have_failed(cell: Path) -> None:
